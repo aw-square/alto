@@ -26,70 +26,22 @@
   --ui-dialog-shadow: var(--ui-glass-raised), var(--shadow-modal);
 }
 
-/* Active tabs lift subtly off the translucent chrome with a crisp specular rim. */
+/* Active tabs lift subtly off the translucent chrome with a crisp shadow. */
 :root :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.is-active:not([data-tab-drop]) {
   box-shadow: var(--shadow-tab-active);
 }
 
-/* Public primitives and older action controls share paint without changing
-   their fills, target sizes, or shapes. Menu, tree, and search rows stay flat.
-   A transparent tool reveals its edge only when its existing fill appears. */
-:root :is(
-  .alto-button, .button, .alto-icon-button, .icon-button, .alto-segment,
-  .alto-toolbar-modes > button,
-  .workspace-pane-actions button,
-  .workspace-tab-close, .workspace-tab-add, .workspace-history-controls > button,
-  .pane-tab-close, .pane-tab-new, .canvas-dock-button,
-  .composer-attach, button.composer-workspace-trigger,
-  .composer-permission-trigger, .composer-model-trigger, .open-in-ide-button, .send-button,
-  .composer-images button, .composer-file button,
-  .cordis-code-block > figcaption button, .activity-message-copy,
-  .theme-mode-picker > button, .plugin-category-filters > button,
-  .shortcut-row > button, .hotkeys-reset, .hotkeys-close, .model-defaults-load,
-  .source-review-modes > button, .source-review-comment-send, .source-edit-actions > button, .source-vim-help > header > button,
-  .steer-edit-button, .steer-now, .steer-remove,
-  .git-pane-button, .git-pane-popover > header > button,
-  .work-target-button, .work-target-branch-actions > button, .work-target-location-error > button,
-  .diff-viewer-footer > button, .markdown-viewer-error > button, .pdf-viewer-error > button,
-  select.alto-field, .settings-row select, .hotkey-leader-setting select, .alto-toolbar-picker > select
-):not(:disabled):not([aria-disabled='true']):not(
-  .alto-choice-row, .settings-row, .theme-accent-preset,
-  [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], [role='treeitem']
-) {
-  box-shadow: var(--alto-button-shadow, var(--ui-glass-control-rest, none));
+/* Filled buttons use a subtle outward drop shadow instead of a top bezel.
+   Ghost buttons, icon tools, and sidebar controls stay flat on hover. */
+:root :is(.alto-button, .button):not(.ghost, .primary, :disabled, [aria-disabled='true']) {
+  box-shadow: var(--alto-button-shadow, var(--shadow-control-subtle));
 
-  &:where(:hover, [aria-pressed='true'], [aria-expanded='true'], [aria-checked='true'], [aria-selected='true'], .active, .is-active, .is-selected) {
-    box-shadow: var(--alto-button-shadow-hover, var(--ui-glass-control-edge));
-  }
-
-  /* Pressing settles the light instead of adding an inverted dark bevel. */
-  &:where(:active) { box-shadow: var(--alto-button-shadow, none); }
-  &:where(:active:hover) { box-shadow: var(--alto-button-shadow-hover, var(--alto-button-shadow, none)); }
-}
-
-/* Filled actions keep the edge at rest. Ghost buttons and icon tools remain
-   transparent until interaction, including the separate New chat action. */
-:root :is(.alto-button, .button):not(.ghost),
-:root .composer .send-button,
-:root :is(
-  .shortcut-row > button, .hotkeys-reset, .model-defaults-load,
-  .work-target-branch-actions > button, .source-review-comment-send, .source-edit-accept,
-  .markdown-viewer-error > button, .pdf-viewer-error > button, .composer-images button
-),
-:root :is(select.alto-field, .settings-row select, .hotkey-leader-setting select, .alto-toolbar-picker > select) {
-  --ui-glass-control-rest: var(--ui-glass-control-edge);
-}
-
-/* These older scopes suppressed all shadows, including on descendants. Drop
-   that inherited suppression while retaining each control's explicit hooks. */
-:root :is(.workspace-tabbar, .vertical-tab-rail, .markdown-selection-menu),
-:root .approval-body .button {
-  --alto-button-shadow: initial;
-  --alto-button-shadow-hover: initial;
+  &:where(:hover) { box-shadow: var(--alto-button-shadow-hover, var(--shadow-control-subtle)); }
+  &:where(:active) { box-shadow: none; }
 }
 
 :root :is(.workspace-tabbar, .vertical-tab-rail, .markdown-selection-menu) :is(.alto-button, .button):not(.primary) {
-  --ui-glass-control-rest: none;
+  box-shadow: none;
 }
 
 /* Lifted active segments keep their subtle elevation across hover states. */
@@ -107,11 +59,9 @@
 }
 
 /* This action already floats above the transcript. Retain its original
-   elevation when adding an edge, including during keyboard focus. */
+   elevation without adding a top bezel. */
 :root .conversation-jump-latest:not(:disabled):not([aria-disabled='true']) {
-  box-shadow: var(--ui-glass-control-edge), var(--ui-glass-floating-elevation);
-
-  &:where(:active) { box-shadow: var(--ui-glass-floating-elevation); }
+  box-shadow: var(--ui-glass-floating-elevation);
 }
 
 /* The existing sheet overlay starts below the title band and follows its
@@ -212,8 +162,7 @@
   --ui-glass-control-pressed: color-mix(in srgb, var(--ui-action) 12%, transparent);
 }
 
-/* The same light edge used by sidebar tools appears only under the pointer.
-   Controls stay quiet at rest and need no extra backdrop filter. */
+/* Controls inside floating glass stay flat and quiet on hover. */
 :root :is(.composer, .steer-queue, .turn-progress-pill) button:is(
   .composer-attach, button.composer-workspace-trigger,
   .composer-permission-trigger, .composer-model-trigger,
@@ -223,14 +172,6 @@
 ):not(:disabled):not([aria-disabled='true']) {
   background-image: none;
   box-shadow: none;
-
-  &:where(:hover) {
-    box-shadow: var(--ui-glass-control-edge);
-  }
-
-  &:where(:hover:active) {
-    box-shadow: none;
-  }
 }
 
 :root .composer .send-button:not(.stop):not(:disabled) {
