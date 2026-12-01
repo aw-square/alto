@@ -1,8 +1,8 @@
-[data-group-color='purple'] { --tab-group-color: light-dark(oklch(from var(--purple) 0.56 0.16 h), oklch(from var(--purple) 0.74 0.15 h)); }
-[data-group-color='green'] { --tab-group-color: light-dark(oklch(from var(--green) 0.56 0.12 h), oklch(from var(--green) 0.74 0.12 h)); }
-[data-group-color='amber'] { --tab-group-color: light-dark(oklch(from var(--yellow) 0.64 0.14 h), oklch(from var(--yellow) 0.78 0.13 h)); }
-[data-group-color='red'] { --tab-group-color: light-dark(oklch(from var(--red) 0.57 0.15 h), oklch(from var(--red) 0.73 0.14 h)); }
-[data-group-color='gray'] { --tab-group-color: light-dark(oklch(from var(--muted) 0.54 0.025 h), oklch(from var(--muted) 0.68 0.025 h)); }
+[data-group-color='purple'] { --tab-group-color: light-dark(oklch(from var(--purple) 0.58 0.11 h), oklch(from var(--purple) 0.72 0.11 h)); }
+[data-group-color='green'] { --tab-group-color: light-dark(oklch(from var(--green) 0.58 0.085 h), oklch(from var(--green) 0.72 0.085 h)); }
+[data-group-color='amber'] { --tab-group-color: light-dark(oklch(from var(--yellow) 0.66 0.10 h), oklch(from var(--yellow) 0.76 0.10 h)); }
+[data-group-color='red'] { --tab-group-color: light-dark(oklch(from var(--red) 0.60 0.10 h), oklch(from var(--red) 0.72 0.10 h)); }
+[data-group-color='gray'] { --tab-group-color: light-dark(oklch(from var(--muted) 0.58 0.015 h), oklch(from var(--muted) 0.66 0.015 h)); }
 [data-group-color] {
   --tab-group-fill: color-mix(in srgb, var(--tab-group-color) 11%, var(--panel-soft));
   --tab-group-border: color-mix(in srgb, var(--tab-group-color) 42%, transparent);
@@ -192,12 +192,6 @@ html[data-alto-theme='dark'] [data-group-color] {
 }
 .workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-label { color: var(--text); }
 .workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-label::before { display: none; }
-.workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-label > .workspace-tab-group-toggle {
-  color: var(--tab-group-color);
-}
-html[data-alto-outer-text='custom'] .workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-label > .workspace-tab-group-toggle {
-  color: var(--workspace-tab-secondary, var(--workspace-chrome-ink));
-}
 /* The line sits under the label's first letter, and member titles start a
    step further in, so the group reads as one indented column. */
 .workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-member {
@@ -215,10 +209,7 @@ html[data-alto-outer-text='custom'] .workspace-tabs-with-groups[aria-orientation
   inline-size: 2px;
   border: 0;
   border-radius: 0;
-  background: color-mix(in srgb, var(--tab-group-color) 62%, transparent);
-}
-.workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-member:is(.is-active, :hover)::before {
-  background: var(--tab-group-color);
+  background: color-mix(in srgb, var(--tab-group-color) 46%, transparent);
 }
 .workspace-tabs-with-groups[aria-orientation='vertical'] .workspace-tab-group-member.is-group-end::before {
   inset-block-end: var(--space-1);
