@@ -32,7 +32,7 @@ const idSchema = z.object({ id: z.uuid() })
 const plugin: HarnessPlugin = async (ctx) => {
   const state = ctx.clientExtensions.registerState(ctx, PR_WATCHER_STATE, { available: false, watches: [], alerts: [] })
   const file = path.join(ctx.program.projectRoot, '.codex-cordis', 'pr-watchers.json')
-  const provider = () => ctx.agents.snapshot().find((candidate) => candidate.location?.id === 'blox' && candidate.agentId === 'codex'
+  const provider = () => ctx.agents.snapshot().find((candidate) => candidate.agentId === 'codex'
     && candidate.protocol === 'remote' && candidate.remoteLaunchTargets && candidate.status === 'ready')
   let active = true
   const watchers = new PrWatchers({
@@ -42,7 +42,7 @@ const plugin: HarnessPlugin = async (ctx) => {
       : readWatchTarget(url, scope, ctx.processRunner, signal),
     create: async (target, cwd) => {
       const selected = provider()
-      if (!selected) throw new Error('Blox needs an updated remote agent plugin to launch the PR branch')
+      if (!selected) throw new Error('A remote agent plugin with launch-target support is required to launch the PR branch')
       const initial = target.members.find((member) => member.url === target.pullRequestUrl && member.state === 'OPEN')
         ?? target.members.find((member) => member.state === 'OPEN')
       if (!initial) throw new Error('All PRs in this watcher are closed')

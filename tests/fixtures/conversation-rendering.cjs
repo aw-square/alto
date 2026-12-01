@@ -148,8 +148,8 @@ async function check() {
     assert.equal(await run('document.querySelector(".activity-turn-latest .activity-turn-label").textContent'), 'Waiting for approval')
     await run('waiting(["waitingOnUserInput"])')
     assert.equal(await run('document.querySelector(".activity-turn-latest .activity-turn-label").textContent'), 'Waiting for your reply')
-    await run('starting("Blox")')
-    assert.equal(await run('document.querySelector(".activity-turn-latest [role=status] .activity-working-shimmer").firstChild.textContent'), 'Starting Blox…')
+    await run('starting("Remote")')
+    assert.equal(await run('document.querySelector(".activity-turn-latest [role=status] .activity-working-shimmer").firstChild.textContent'), 'Starting Remote…')
     await run('starting("Cloud")')
     assert.equal(await run('document.querySelector(".activity-turn-latest [role=status] .activity-working-shimmer").firstChild.textContent'), 'Starting Cloud…')
 

@@ -35,7 +35,7 @@ describe('open a checkout location', () => {
     const open = (payload: unknown) => openLocalCheckout(payload, run.contexts, run, run.lifetime.signal)
     await expect(open({ location: run.location })).rejects.toThrow(/checkoutId/)
     await expect(open({ checkoutId: 'unknown' })).rejects.toThrow(/local checkout/)
-    run.checkout.kind = 'blox'
+    run.checkout.kind = 'remote'
     await expect(open({ checkoutId: 'known' })).rejects.toThrow(/local checkout/)
     run.checkout.kind = 'local'
     run.checkout.location = path.join(run.root, 'missing')

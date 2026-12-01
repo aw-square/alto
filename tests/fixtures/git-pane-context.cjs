@@ -34,8 +34,8 @@ async function check() {
       const local={id:'local',kind:'local',projectId:'alto',branch,label:'Alto',location:localPath,
         repository:'block/alto',head:'abc1234',primary:true};
       const other={...local,id:'other',branch:'main',label:'Main',location:'/Users/test/development/alto-main',primary:false};
-      const blox={id:'blox',checkoutId:'blox',kind:'blox',projectId:'alto',branch,label:'jm-pane-context',
-        location:'/home/test/alto',repository:'block/alto',url:'https://blox.example.test/workstations/jm-pane-context',
+      const remote={id:'remote',checkoutId:'remote',kind:'remote',projectId:'alto',branch,label:'pane-context',
+        location:'/home/test/alto',repository:'block/alto',url:'https://remote.example.test/workstations/pane-context',
         status:'Running',statusTone:'success',updatedAt:now};
       const pr=(number,checks,extras={})=>({number,title:'Pane context '+number,url:'https://github.com/block/alto/pull/'+number,
         state:'OPEN',draft:false,headBranch:branch,baseBranch:'main',...(checks?{checks}:{}),...extras});
@@ -65,10 +65,10 @@ async function check() {
         sessionState={threadId:'thread',threads:[thread],history:{entries:[]},activeProjectId:'alto',
           connected:true,session:{workspace:localPath},...(remoteLocation?{remoteLocation,remoteWorkspaceName:remoteWorkspace?.name??'unregistered-machine',
             ...(remoteWorkspace?{remoteWorkspace}:{}),
-            providerId:'blox-codex',providers:[{id:'blox-codex',label:'Codex on Blox',agentId:'codex',location:{id:'blox',label:'Blox'}}]}: {})};
+            providerId:'remote-codex',providers:[{id:'remote-codex',label:'Codex on Remote',agentId:'codex',location:{id:'remote',label:'Remote'}}]}: {})};
         contextState={version:1,revision:++revision,workstreams:[{id:'stream',projectId:'alto',name:'Alto',branch,
-          repository:'block/alto',checkouts:[currentLocal,other,blox]}],
-          providers:[{id:'blox',label:'Blox',supportsExistingTarget:true,supportsBranchTarget:true}],
+          repository:'block/alto',checkouts:[currentLocal,other,remote]}],
+          providers:[{id:'remote',label:'Remote',supportsExistingTarget:true,supportsBranchTarget:true}],
           threadTargets:target?{thread:target}:{},updatedAt:now};
         gitState={root:localPath,branch:currentLocal.branch,head:'abc1234',upstream:'origin/main',ahead:2,behind:0,
           files:[{path:'program/plugins/git-pane-status.client.tsx',indexStatus:' ',worktreeStatus:'M'}],pullRequests,updatedAt:now};
@@ -120,13 +120,13 @@ async function check() {
       </section>));
       window.setScenario=name=>{
         scenario=name;currentLocal=local;target=undefined;remoteLocation=undefined;remoteWorkspace=undefined;pullRequests=[pending];
-        if(name==='blox')target=blox;
+        if(name==='remote-target')target=remote;
         if(name==='remote'){
-          remoteLocation='Blox';
-          remoteWorkspace={name:'jm-remote-chat',url:'https://blox.example.test/workstations/jm-remote-chat',
+          remoteLocation='Remote';
+          remoteWorkspace={name:'remote-chat',url:'https://remote.example.test/workstations/remote-chat',
             cwd:'/home/test/remote-alto',branch:'feature/remote-chat',repository:'block/alto'};
         }
-        if(name==='remote-unknown')remoteLocation='Blox';
+        if(name==='remote-unknown')remoteLocation='Remote';
         if(name==='multiple')pullRequests=[failed,unknown];
         if(name==='stack')pullRequests=[stacked];
         if(name==='unknown')pullRequests=[unknown];
@@ -263,18 +263,18 @@ async function check() {
     await click('.git-pane-pr')
     assert.equal(await run('openedLinks.at(-1)'), 'https://github.com/block/alto/pull/41')
 
-    await scenario('blox')
-    assert.match(await run("document.querySelector('.work-target-location').textContent"), /Blox/)
-    assert.equal(await run("document.querySelector('.work-target-location').href"), 'https://blox.example.test/workstations/jm-pane-context')
+    await scenario('remote-target')
+    assert.match(await run("document.querySelector('.work-target-location').textContent"), /Remote/)
+    assert.equal(await run("document.querySelector('.work-target-location').href"), 'https://remote.example.test/workstations/pane-context')
     await click('.work-target-location')
-    assert.equal(await run('openedLinks.at(-1)'), 'https://blox.example.test/workstations/jm-pane-context')
-    await screenshot('git-pane-context-blox')
+    assert.equal(await run('openedLinks.at(-1)'), 'https://remote.example.test/workstations/pane-context')
+    await screenshot('git-pane-context-remote-target')
     await click('.work-target-branch-button')
     await until("!!document.querySelector('.work-target-popover')")
     await escape()
 
     await scenario('remote')
-    assert.equal(await run("document.querySelector('.work-target-location').href"), 'https://blox.example.test/workstations/jm-remote-chat')
+    assert.equal(await run("document.querySelector('.work-target-location').href"), 'https://remote.example.test/workstations/remote-chat')
     assert.match(await run("document.querySelector('.work-target-branch-button').textContent"), /feature\/remote-chat/)
     assert.equal(await run("document.querySelector('.work-target-branch-button').disabled"), true, 'An ACP workspace branch is informative, not a local checkout picker')
     await until("document.querySelector('.git-pane-pr')?.textContent.includes('64')")

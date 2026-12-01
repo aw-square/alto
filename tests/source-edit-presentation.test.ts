@@ -6,7 +6,7 @@ const id = '291413da-cf28-44db-9906-0a6426317781'
 const instruction = 'Add comments explaining the setup commands.'
 const source = {
   id,
-  path: '/Users/jm/project/README.md',
+  path: '/Users/test/project/README.md',
   revision: 'd52785dfe69b7cf7eda14263f973472f2b92d62b8e3678abfff49e9ab5d43818',
   start: 23,
   end: 28,

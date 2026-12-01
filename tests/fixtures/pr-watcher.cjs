@@ -125,9 +125,9 @@ async function check() {
     await win.webContents.executeJavaScript(bundle.outputFiles[0].text)
     await until('window.ready===true')
     await openPopover()
-    assert.equal(await run("document.querySelector('.pr-watcher-start').textContent"),'Watch on Blox')
+    assert.equal(await run("document.querySelector('.pr-watcher-start').textContent"),'Watch PR')
     await run('setLaunchFailure()');await settle()
-    assert.match(await run("document.querySelector('.pr-watcher-start').textContent"),/Retry on Blox/)
+    assert.match(await run("document.querySelector('.pr-watcher-start').textContent"),/Retry watcher/)
     await click('.pr-watcher-start')
     await until("calls.length===1&&document.querySelector('.pr-watcher-start').textContent.includes('Open watcher')")
     assert.deepEqual(await run('calls[0]'),{method:'pr-watcher.start',args:{pullRequestUrl:'https://github.com/block/alto/pull/42',scope:'pr',sourceCwd:'/Users/test/alto',sourceThreadId:'source-chat'}})
@@ -162,7 +162,7 @@ async function check() {
     assert.equal(await run("!!document.querySelector('.pr-watcher-controls')"),false)
 
     await run("setScenario('stack')");await settle();await openPopover()
-    assert.equal(await run("document.querySelector('.pr-watcher-start').textContent"),'Watch stack on Blox')
+    assert.equal(await run("document.querySelector('.pr-watcher-start').textContent"),'Watch stack')
     assert.equal(await run("document.querySelectorAll('.pr-watcher-start').length"),1)
     await settle()
     if(process.env.ALTO_PR_WATCHER_ARTIFACT_DIR){

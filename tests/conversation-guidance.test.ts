@@ -76,7 +76,7 @@ it('delivers the same guidance to ACP session creation, prompts, and live steeri
     conversation_discovery: { kind: 'application', value: conversationDiscoveryGuidance },
   } })
   expect(createSession).toHaveBeenCalledWith(options)
-  const input = [{ type: 'text' as const, text: 'Find my Japan chat' }]
+  const input = [{ type: 'text' as const, text: 'Find my migration chat' }]
   await chats.send(chat.summary.id, input, 'ask')
   expect(prompt).toHaveBeenCalledWith('session', input, options)
   await chats.steer(chat.summary.id, input)

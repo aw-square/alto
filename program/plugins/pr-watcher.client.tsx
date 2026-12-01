@@ -9,7 +9,7 @@ import styles from './pr-watcher.css'
 
 const EMPTY: Snapshot = { available: false, watches: [], alerts: [] }
 const STATUS: Record<Watch['status'], string> = {
-  starting: 'Starting on Blox', watching: 'Watching', working: 'Working', paused: 'Paused', blocked: 'Needs attention', done: 'Finished',
+  starting: 'Starting remote', watching: 'Watching', working: 'Working', paused: 'Paused', blocked: 'Needs attention', done: 'Finished',
 }
 
 function useWatches(host: ClientHostService): Snapshot {
@@ -51,10 +51,10 @@ export function PrWatcherAction({ host, ...request }: PrWatcherActionProps & { h
     || request.scope === 'stack' && watch.members.some((member) => sameRequest(member.url, request.pullRequestUrl))
   ))
   if (!state.available && !existing) return null
-  const label = existing?.threadId ? 'Open watcher' : existing ? 'Retry on Blox' : request.scope === 'stack' ? 'Watch stack on Blox' : 'Watch on Blox'
+  const label = existing?.threadId ? 'Open watcher' : existing ? 'Retry watcher' : request.scope === 'stack' ? 'Watch stack' : 'Watch PR'
   return <div className="pr-watcher-action">
     <button className={`${clientStyles.button} pr-watcher-start`} type="button" disabled={operation.busy}
-      title="Watches while Alto is running; fixes run on Blox. CI fixes automatic; review feedback is notify-only until enabled."
+      title="Watches while Alto is running; fixes run on a remote agent. CI fixes automatic; review feedback is notify-only until enabled."
       onClick={() => void operation.run(() => existing?.threadId
         ? host.call('pr-watcher.open', { id: existing.id })
         : host.call('pr-watcher.start', {
@@ -89,7 +89,7 @@ function WatchControls({ host, watch, alert }: { host: ClientHostService; watch:
   const paused = watch.status === 'paused'
   const canResume = paused || watch.status === 'blocked'
   const count = watch.members.filter((member) => member.autoAddressFeedback).length
-  return <section className="pr-watcher-controls" aria-label="Pull request watcher" title="Watches while Alto is running; fixes run on Blox. CI fixes automatic.">
+  return <section className="pr-watcher-controls" aria-label="Pull request watcher" title="Watches while Alto is running; fixes run on a remote agent. CI fixes automatic.">
     <div className={`${clientStyles.toolbar} pr-watcher-toolbar`}>
       <div className={`pr-watcher-status is-${watch.status}`} role="status" title={watch.message ?? STATUS[watch.status]}>
         {watch.status === 'working' || watch.status === 'starting'

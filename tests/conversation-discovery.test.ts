@@ -34,32 +34,32 @@ async function history() {
 describe('durable tab names', () => {
   it('retains old names through rename, closure, and process restart', async () => {
     const { store, file } = await history()
-    store.observe(layout('jptrv')); await store.save()
-    store.observe(layout('Japan travel')); await store.save()
+    store.observe(layout('relnotes')); await store.save()
+    store.observe(layout('Release notes')); await store.save()
     store.observe({ version: 2, activeViewId: '', views: [] }); await store.save()
     const restored = new WorkspaceHistory(file, vi.fn()); await restored.load()
-    expect(restored.conversations()).toEqual([{ thread: thread(), titles: ['jptrv', 'Japan travel'] }])
+    expect(restored.conversations()).toEqual([{ thread: thread(), titles: ['relnotes', 'Release notes'] }])
     expect(restored.tabs()).toEqual([])
   })
 
   it('keeps all chats for colliding tab names and does not relabel old navigation entries', async () => {
     const { store } = await history()
-    store.observe(layout('jptrv', thread('first')))
-    store.observe(layout('Japan travel', thread('second')))
-    store.observe(layout('jptrv', thread('third')))
+    store.observe(layout('relnotes', thread('first')))
+    store.observe(layout('Release notes', thread('second')))
+    store.observe(layout('relnotes', thread('third')))
     await store.save()
     expect(store.conversations().map((r) => [r.thread.id, r.titles])).toEqual([
-      ['first', ['jptrv']], ['second', ['Japan travel']], ['third', ['jptrv']],
+      ['first', ['relnotes']], ['second', ['Release notes']], ['third', ['relnotes']],
     ])
-    expect(store.tabs()[0]).toMatchObject({ id: 'tab', title: 'jptrv', active: true, panes: [{ id: 'pane', kind: 'chat', threadId: 'third' }] })
+    expect(store.tabs()[0]).toMatchObject({ id: 'tab', title: 'relnotes', active: true, panes: [{ id: 'pane', kind: 'chat', threadId: 'third' }] })
   })
 
   it('ignores transient status changes and deduplicates names', async () => {
     const { store, publish } = await history()
-    store.observe(layout('jptrv')); await store.save(); publish.mockClear()
-    store.observe(layout('jptrv', { ...thread(), status: { type: 'active' } })); await store.save()
+    store.observe(layout('relnotes')); await store.save(); publish.mockClear()
+    store.observe(layout('relnotes', { ...thread(), status: { type: 'active' } })); await store.save()
     expect(publish).not.toHaveBeenCalled()
-    expect(store.conversations()[0]?.titles).toEqual(['jptrv'])
+    expect(store.conversations()[0]?.titles).toEqual(['relnotes'])
   })
 })
 
@@ -73,32 +73,32 @@ function searchFixture(records: NamedConversation[] = []) {
 describe('conversation search tools', () => {
   it('finds a closed chat by its former name without scanning message bodies', async () => {
     const { store, file } = await history()
-    store.observe(layout('jptrv')); await store.save()
+    store.observe(layout('relnotes')); await store.save()
     store.observe({ version: 2, activeViewId: '', views: [] }); await store.save()
     const restored = new WorkspaceHistory(file, vi.fn()); await restored.load()
     const f = searchFixture(restored.conversations())
-    const result = await searchConversations(f.access, { query: 'JPTRV' })
-    expect(result.results).toEqual([expect.objectContaining({ id: 'chat', aliases: ['jptrv'], matches: ['tab title'], openTabs: [] })])
-    expect(f.request).toHaveBeenCalledWith('thread/list', expect.objectContaining({ searchTerm: 'JPTRV' }))
+    const result = await searchConversations(f.access, { query: 'RELNOTES' })
+    expect(result.results).toEqual([expect.objectContaining({ id: 'chat', aliases: ['relnotes'], matches: ['tab title'], openTabs: [] })])
+    expect(f.request).toHaveBeenCalledWith('thread/list', expect.objectContaining({ searchTerm: 'RELNOTES' }))
     expect(f.messages).not.toHaveBeenCalled()
   })
 
   it('finds message-only matches with excerpts and retains native pagination', async () => {
     const f = searchFixture()
-    f.messages.mockResolvedValue({ threads: [thread()], snippets: { chat: 'Japan arrival plans' }, nextCursor: 'native-2' })
-    const first = await searchConversations(f.access, { query: 'Japan', scope: 'messages' })
-    expect(first.results[0]).toMatchObject({ id: 'chat', snippet: 'Japan arrival plans' })
+    f.messages.mockResolvedValue({ threads: [thread()], snippets: { chat: 'Schema migration checklist' }, nextCursor: 'native-2' })
+    const first = await searchConversations(f.access, { query: 'migration', scope: 'messages' })
+    expect(first.results[0]).toMatchObject({ id: 'chat', snippet: 'Schema migration checklist' })
     expect(f.request).not.toHaveBeenCalled()
     f.messages.mockResolvedValue({ threads: [], snippets: {}, nextCursor: null })
-    await searchConversations(f.access, { query: 'Japan', scope: 'messages', cursor: first.nextCursor })
-    expect(f.messages).toHaveBeenLastCalledWith('Japan', 'native-2')
+    await searchConversations(f.access, { query: 'migration', scope: 'messages', cursor: first.nextCursor })
+    expect(f.messages).toHaveBeenLastCalledWith('migration', 'native-2')
     await expect(searchConversations(f.access, { query: 'Other', scope: 'messages', cursor: first.nextCursor })).rejects.toThrow('original query')
   })
 
   it('paginates a large set of aliases after native results end', async () => {
-    const f = searchFixture(Array.from({ length: 45 }, (_, n) => ({ thread: thread(String(n)), titles: ['travel'] })))
-    const first = await searchConversations(f.access, { query: 'travel' })
-    const second = await searchConversations(f.access, { query: 'travel', cursor: first.nextCursor })
+    const f = searchFixture(Array.from({ length: 45 }, (_, n) => ({ thread: thread(String(n)), titles: ['release'] })))
+    const first = await searchConversations(f.access, { query: 'release' })
+    const second = await searchConversations(f.access, { query: 'release', cursor: first.nextCursor })
     expect(first.results).toHaveLength(40); expect(second.results).toHaveLength(5)
     expect(new Set([...first.results, ...second.results].map((r) => r.id)).size).toBe(45)
     expect(second.nextCursor).toBeNull()
@@ -106,11 +106,11 @@ describe('conversation search tools', () => {
   })
 
   it('deduplicates native and alias matches and reports incomplete searches', async () => {
-    const f = searchFixture([{ thread: thread(), titles: ['jptrv'] }])
+    const f = searchFixture([{ thread: thread(), titles: ['relnotes'] }])
     f.request.mockResolvedValueOnce({ data: [{ ...thread(), name: 'Native title' }], nextCursor: null })
-    expect((await searchConversations(f.access, { query: 'jptrv' })).results).toHaveLength(1)
+    expect((await searchConversations(f.access, { query: 'relnotes' })).results).toHaveLength(1)
     f.request.mockRejectedValueOnce(new Error('Disconnected'))
-    const result = await searchConversations(f.access, { query: 'jptrv' })
+    const result = await searchConversations(f.access, { query: 'relnotes' })
     expect(result.results).toHaveLength(1)
     expect(result.warnings).toEqual(['Codex search failed: Disconnected'])
   })
@@ -119,11 +119,11 @@ describe('conversation search tools', () => {
     const f = searchFixture()
     const id = 'acp-12345678-1234-1234-1234-123456789abc'
     const read = vi.fn().mockResolvedValue({ activities: [
-      { kind: 'tool', content: 'secret tool log Japan' },
-      { kind: 'user', content: 'Plans for Japan travel' },
+      { kind: 'tool', content: 'secret tool log migration' },
+      { kind: 'user', content: 'Plans for schema migration' },
     ] })
-    const result = await searchConversations({ ...f.access, agents: { threads: () => [thread(id)], read } }, { query: 'Japan', scope: 'messages' })
-    expect(result.results[0]).toMatchObject({ id, snippet: 'Plans for Japan travel', matches: ['message'] })
+    const result = await searchConversations({ ...f.access, agents: { threads: () => [thread(id)], read } }, { query: 'migration', scope: 'messages' })
+    expect(result.results[0]).toMatchObject({ id, snippet: 'Plans for schema migration', matches: ['message'] })
     expect(read).toHaveBeenCalledExactlyOnceWith(id)
   })
 })

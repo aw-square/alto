@@ -16,15 +16,15 @@ describe('explicit remote chat checkouts', () => {
   it('passes the requested repository, branch, and watch identity through chat creation', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'alto-launch-target-'))
     cleanup.push(() => rm(directory, { recursive: true, force: true }))
-    const createSession = vi.fn(async (options: AgentSessionOptions) => ({ id: 'session', providerId: 'blox-codex', cwd: options.cwd, createdAt: new Date().toISOString() }))
+    const createSession = vi.fn(async (options: AgentSessionOptions) => ({ id: 'session', providerId: 'remote-codex', cwd: options.cwd, createdAt: new Date().toISOString() }))
     const provider = {
-      snapshot: () => ({ id: 'blox-codex', label: 'Codex', protocol: 'remote', remoteLaunchTargets: true, capabilities: { durableSession: true } }),
+      snapshot: () => ({ id: 'remote-codex', label: 'Codex', protocol: 'remote', remoteLaunchTargets: true, capabilities: { durableSession: true } }),
       createSession, closeSession: vi.fn(async () => {}),
     } as unknown as AgentProvider
     const chats = new AgentChats({ provider: () => provider } as unknown as AgentRegistry, directory, () => {})
     cleanup.push(() => chats.dispose())
     await chats.load()
-    const chat = await chats.create('blox-codex', '/local/association-only', 'full', target)
+    const chat = await chats.create('remote-codex', '/local/association-only', 'full', target)
     expect(createSession).toHaveBeenCalledWith({ cwd: '/local/association-only', permissionMode: 'full', remoteTarget: target, mcpServers: [] })
     expect(chat.summary.cwd).toBe('/local/association-only')
     expect(chat.remote).toBeDefined()
@@ -40,7 +40,7 @@ describe('explicit remote chat checkouts', () => {
 
   it('advertises target support and forwards the target only when requested', async () => {
     const create = vi.fn().mockRejectedValue(new Error('captured before starting a process'))
-    const backend = { id: 'blox', label: 'Blox', supportsLaunchTarget: true, create } as unknown as RemoteAgentBackend
+    const backend = { id: 'remote', label: 'Remote', supportsLaunchTarget: true, create } as unknown as RemoteAgentBackend
     const provider = new RemoteAgentProvider(backend, { id: 'codex', label: 'Codex', protocol: 'codex-app-server' }, '/unused')
     expect(provider.snapshot().remoteLaunchTargets).toBe(true)
     await expect(provider.createSession({ cwd: '/local/repo', permissionMode: 'full', remoteTarget: target })).rejects.toThrow('captured')
@@ -51,7 +51,7 @@ describe('explicit remote chat checkouts', () => {
 
   it('also rejects unsupported targets at the provider boundary', async () => {
     const create = vi.fn()
-    const backend = { id: 'blox', label: 'Blox', create } as unknown as RemoteAgentBackend
+    const backend = { id: 'remote', label: 'Remote', create } as unknown as RemoteAgentBackend
     const provider = new RemoteAgentProvider(backend, { id: 'codex', label: 'Codex', protocol: 'codex-app-server' }, '/unused')
     expect(provider.snapshot().remoteLaunchTargets).toBeUndefined()
     await expect(provider.createSession({ cwd: '/local/repo', permissionMode: 'full', remoteTarget: target })).rejects.toThrow('does not support an explicit checkout')

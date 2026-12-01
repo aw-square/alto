@@ -61,7 +61,7 @@ function deferred<T>() {
 }
 
 describe('PR watcher lifecycle', () => {
-  it('deduplicates repeated and concurrent starts into one saved Blox chat', async () => {
+  it('deduplicates repeated and concurrent starts into one saved remote chat', async () => {
     const f = fixture()
     const creation = deferred<string>()
     f.deps.create.mockReturnValue(creation.promise)
@@ -93,8 +93,8 @@ describe('PR watcher lifecycle', () => {
   it('retries an initial creation failure on the same watch record without duplicating chats', async () => {
     const f = fixture()
     const input = { pullRequestUrl: f.state.target.pullRequestUrl, scope: 'pr' as const, sourceCwd: '/source/repo' }
-    f.deps.create.mockRejectedValueOnce(new Error('Blox unavailable'))
-    await expect(f.model.start(input)).rejects.toThrow('Blox unavailable')
+    f.deps.create.mockRejectedValueOnce(new Error('Remote agent unavailable'))
+    await expect(f.model.start(input)).rejects.toThrow('Remote agent unavailable')
     const failed = f.model.snapshot().watches[0]!
     expect(failed).toMatchObject({ status: 'blocked' })
     expect(failed.threadId).toBeUndefined()
@@ -312,9 +312,9 @@ describe('PR watcher lifecycle', () => {
     const watch = saved(f.state.target)
     watch.view.members[0]!.autoAddressFeedback = true
     f.state.chat.turn = 'running'
-    f.deps.cancel.mockRejectedValueOnce(new Error('Blox disconnected'))
+    f.deps.cancel.mockRejectedValueOnce(new Error('Remote agent disconnected'))
     f.model.restore([watch], [])
-    await expect(f.model.feedback(watch.view.id, 42, false)).rejects.toThrow('Blox disconnected')
+    await expect(f.model.feedback(watch.view.id, 42, false)).rejects.toThrow('Remote agent disconnected')
     expect(f.latest()?.enabled).toBe(false)
     expect(f.model.snapshot().watches[0]!).toMatchObject({ status: 'blocked', members: [expect.objectContaining({ autoAddressFeedback: true })] })
   })

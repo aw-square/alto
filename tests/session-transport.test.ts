@@ -214,7 +214,7 @@ describe('session transport projection', () => {
     const snapshot = harness([], 'ready')
     const localThread = { ...summary('acp-11111111-1111-1111-1111-111111111111'), providerId: 'pi', providerSessionId: 'local-session' }
     const remoteThread = { ...localThread, id: 'acp-22222222-2222-2222-2222-222222222222', providerId: 'cloud', providerSessionId: 'remote-session' }
-    const providers = [{ id: 'pi', label: 'Pi', capabilities: {} }, { id: 'cloud', label: 'Claude', remoteLocation: 'Blox', capabilities: {} }]
+    const providers = [{ id: 'pi', label: 'Pi', capabilities: {} }, { id: 'cloud', label: 'Claude', remoteLocation: 'Remote', capabilities: {} }]
     snapshot.extensions['agent-chats'] = { providers, threads: [localThread, remoteThread] } as unknown as JsonValue
     snapshot.extensions.monitor = { revision: 0 }
     for (const thread of [localThread, remoteThread]) snapshot.extensions[agentChatStateKey(thread.id)] = {
@@ -251,7 +251,7 @@ describe('session transport projection', () => {
       await session.openThread(localThread)
       expect(session.snapshot().skills).toBe(skills)
 
-      const remoteProviders = [{ ...providers[0]!, remoteLocation: 'Blox' }, providers[1]!]
+      const remoteProviders = [{ ...providers[0]!, remoteLocation: 'Remote' }, providers[1]!]
       host.patchExtension('agent-chats', { o: { providers: { r: remoteProviders } } })
       expect(session.snapshot().skills).toBe(unavailable)
       host.patchExtension('agent-chats', { o: { providers: { r: providers } } })

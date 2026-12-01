@@ -20,7 +20,7 @@ async function check() {
       const names=['Alto UI adjustments','Review the workspace changes','Security review of cryptographic boundary checks with a deliberately long title','Fix the history scroll position','Explore plugin architecture'];
       const now=Math.floor(Date.now()/1000);
       const chats=Array.from({length:85},(_,i)=>({id:String(i),title:names[i%names.length],preview:'First prompt',cwd:'/repo/alto',projectId:i%3===0?undefined:'alto',createdAt:now-i*1800,updatedAt:now-i*1800,gitInfo:{branch:i%2?'main':'feature/history'}}));
-      const namedHistory=[{thread:{id:'closed',title:'A saved trip',preview:'Japan planning',cwd:'/repo/alto',createdAt:now,updatedAt:now},titles:['jptrv']}];
+      const namedHistory=[{thread:{id:'closed',title:'A saved thread',preview:'Schema migration notes',cwd:'/repo/alto',createdAt:now,updatedAt:now},titles:['relnotes']}];
       const status={revision:0,running:['0'],finished:['1']};
       const threadStatus={snapshot:()=>status,subscribe:()=>()=>{},acknowledge:()=>{}};
       const sessionState={projects:[{id:'alto',name:'Alto'}]};
@@ -122,10 +122,10 @@ async function check() {
     await until("document.querySelectorAll('.chat-history-row').length===2")
     assert.equal(await run('pendingSearches.length'), 0, 'typing must not scan message contents')
     assert.equal(await run("document.querySelectorAll('.chat-history-row-tab').length"), 2, 'a tab title finds all chats in a split tab')
-    await run("searchFor('jptrv')")
+    await run("searchFor('relnotes')")
     await until("document.querySelectorAll('.chat-history-row').length===1")
-    assert.equal(await run("document.querySelector('.chat-history-row-title').textContent"), 'A saved trip', 'closed tab aliases stay searchable')
-    assert.ok((await run("document.querySelector('.chat-history-row-tab').textContent")).includes('jptrv'))
+    assert.equal(await run("document.querySelector('.chat-history-row-title').textContent"), 'A saved thread', 'closed tab aliases stay searchable')
+    assert.ok((await run("document.querySelector('.chat-history-row-tab').textContent")).includes('relnotes'))
     await run("document.querySelector('.chat-history-row').click()")
     assert.equal(await run('opened.at(-1).thread.id'), 'closed', 'a saved alias opens the exact conversation')
     await run("searchFor('message-only needle')")
