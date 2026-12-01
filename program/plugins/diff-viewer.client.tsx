@@ -135,9 +135,10 @@ const diffReviewOverlay = new DiffReviewOverlayStore()
 
 export const PIERRE_REVIEW_STYLES = `
   [data-diffs-header][data-sticky] {
-    background-color: color-mix(in srgb, var(--diffs-bg) 88%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(108%);
-    backdrop-filter: blur(14px) saturate(108%);
+    background-color: var(--diffs-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--diffs-fg) 8%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .diff-review-comment {
     margin: 7px 12px 9px;
@@ -421,7 +422,6 @@ function DiffViewerPane({
           </div>
         ) : <label
           className={`${paneToolbarStyles.picker} diff-viewer-commit-picker`}
-          title={commitsLoading ? 'Loading recent commits…' : 'Choose working tree or commit'}
         >
           <select
             className={uiStyles.field}

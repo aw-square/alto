@@ -37,15 +37,12 @@
   }
 }
 
-/* These fields use an outline as their edge, or live on an elevated panel. */
-:root .pr-dashboard-search:focus-within {
-  outline: 1px solid var(--ui-focus);
-  outline-offset: -1px;
-  box-shadow: none;
-}
+/* These fields live on an elevated panel and strengthen their border on focus. */
+:root .pr-dashboard-search:focus-within,
 :root .source-viewer-command:focus-within {
   border-color: var(--ui-focus);
   outline: none;
+  box-shadow: none;
 }
 
 /* Keep validation visible while replacing the old accent rename glows. */
@@ -69,9 +66,9 @@
   box-shadow: none;
 }
 
-/* The Composer keeps its distinctive accent glow; other fields use neutral edges. */
+/* The Composer keeps a crisp single-edge focus ring without a heavy outer halo. */
 :root .composer {
-  --composer-focus-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 11%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 14%, transparent);
+  --composer-focus-shadow: 0 0 0 1.5px var(--composer-focus-outline);
 }
 
 @media (forced-colors: active) {

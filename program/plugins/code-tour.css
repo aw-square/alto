@@ -42,8 +42,8 @@
   margin-bottom: 13px;
   color: var(--text-strong);
   font-size: clamp(24px, 4cqi, 36px);
-  font-weight: 620;
-  letter-spacing: -.025em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: normal;
   line-height: 1.16;
 }
 
@@ -66,8 +66,8 @@
   margin: 0 0 8px;
   color: var(--text-strong);
   font-size: 18px;
-  font-weight: 610;
-  letter-spacing: -.012em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: normal;
   line-height: 1.3;
 }
 
@@ -84,9 +84,9 @@
   overflow-x: auto;
   overflow-y: visible;
   border: 1px solid color-mix(in srgb, var(--border) 86%, transparent);
-  border-radius: 13px;
+  border-radius: var(--radius-row);
   background: var(--canvas);
-  box-shadow: 0 8px 24px rgb(38 40 52 / 5%);
+  box-shadow: var(--shadow-soft);
 }
 
 @container (max-width: 540px) {
@@ -111,7 +111,7 @@
   }
 
   .code-tour-diff.diff-viewer-code {
-    border-radius: 10px;
+    border-radius: var(--radius-row);
     --diffs-font-size: 11.5px;
     --diffs-line-height: 19px;
   }

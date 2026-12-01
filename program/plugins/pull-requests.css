@@ -51,10 +51,10 @@ html[data-workspace-tools='rail'] .pr-dashboard-flyout.is-open { transform: tran
 .pr-dashboard-bucket { display: inline-flex; flex: 1 0 auto; justify-content: center; white-space: nowrap; align-items: center; gap: var(--space-1); height: var(--control-compact); padding: 0 var(--space-1); border: 0; border-radius: var(--ui-control-radius); color: var(--ui-text-secondary); background: transparent; font: var(--ui-weight) var(--ui-size) / var(--ui-line) var(--ui-font); cursor: pointer; }
 .pr-dashboard-bucket > span:last-child { color: var(--ui-text-secondary); font-variant-numeric: tabular-nums; }
 .pr-dashboard-bucket:hover:not(:disabled) { background: var(--ui-hover); }
-.pr-dashboard-bucket[aria-pressed="true"]:not(:disabled) { color: var(--ui-text-strong); background: var(--ui-selected); }
+.pr-dashboard-bucket[aria-pressed="true"]:not(:disabled) { color: var(--ui-text-strong); background: var(--ui-segment-active); box-shadow: var(--shadow-segment-active); }
 .pr-dashboard-bucket:active:not(:disabled), .pr-dashboard-bucket[aria-pressed="true"]:active:not(:disabled) { background: var(--ui-pressed); }
-.pr-dashboard-search { display: flex; flex-shrink: 0; align-items: center; min-width: 0; gap: var(--space-2); margin: var(--space-1) var(--space-3) var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--ui-field-radius); outline: 1px solid var(--ui-field-border); outline-offset: -1px; color: var(--ui-text-secondary); background: var(--ui-field-fill); }
-.pr-dashboard-search:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.pr-dashboard-search { display: flex; flex-shrink: 0; align-items: center; min-width: 0; gap: var(--space-2); margin: var(--space-1) var(--space-3) var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--ui-field-border); border-radius: var(--ui-field-radius); color: var(--ui-text-secondary); background: var(--ui-field-fill); }
+.pr-dashboard-search:focus-within { border-color: var(--ui-focus); outline: none; }
 .pr-dashboard-search input { min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ui-text); font: var(--weight-regular) var(--ui-size) / var(--ui-line) var(--ui-font); }
 .pr-dashboard-search input::placeholder, .pr-dashboard-search kbd { color: var(--ui-text-secondary); }
 .pr-dashboard-search kbd { font: var(--type-supporting) var(--mono); }

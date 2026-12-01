@@ -2,7 +2,7 @@
   --alto-floating-panel-background: var(--ui-surface);
   --alto-floating-panel-border: var(--ui-divider);
   --alto-floating-panel-backdrop: none;
-  --alto-floating-panel-shadow: none;
+  --alto-floating-panel-shadow: var(--shadow-control-subtle);
   display: grid;
   min-width: 0;
   color: var(--ui-text);
@@ -130,8 +130,10 @@
   padding: var(--space-2) var(--space-4);
   margin: 0;
   color: var(--ui-text);
+  border: 1px solid var(--ui-border);
   background: var(--ui-surface);
   border-radius: var(--ui-row-radius);
+  box-shadow: var(--shadow-soft);
   font-size: var(--type-label);
   line-height: var(--line-body);
 }

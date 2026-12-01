@@ -89,9 +89,9 @@
   min-height: var(--control-default);
   padding: var(--space-1) var(--space-3);
   color: var(--ui-text);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--ui-row-radius);
-  background: var(--ui-surface);
+  border: 0;
+  border-radius: var(--ui-control-radius);
+  background: var(--ui-control-fill);
   font-size: var(--type-supporting);
   cursor: pointer;
 }

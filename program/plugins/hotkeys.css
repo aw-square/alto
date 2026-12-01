@@ -172,8 +172,8 @@
   padding: 24px;
   overflow: hidden;
   background: var(--ui-scrim);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .hotkeys-dialog {

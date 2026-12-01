@@ -31,6 +31,31 @@
   --alto-pane-toolbar-end-padding: var(--space-3);
 }
 
+.diff-review-overlay-panel .diff-viewer-toolbar {
+  min-height: calc(var(--control-default) + var(--space-4));
+  height: calc(var(--control-default) + var(--space-4));
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--ui-divider);
+  background: var(--ui-surface);
+}
+
+.diff-viewer-commit-picker > select.alto-field {
+  border-color: transparent;
+  border-radius: var(--radius-dense);
+  background: transparent;
+  color: var(--ui-text-strong);
+  font-weight: var(--weight-medium);
+}
+
+.diff-viewer-commit-picker:hover > select.alto-field {
+  background: var(--ui-hover);
+}
+
+.diff-viewer-commit-picker:focus-within > select.alto-field {
+  background: var(--ui-selected);
+  box-shadow: none;
+}
+
 @container (max-width: 540px) {
   .diff-viewer-toolbar {
     gap: 6px;
@@ -61,12 +86,17 @@
 }
 
 .diff-viewer-body > .file-tree {
-  border-right: 0;
+  border-right: 1px solid var(--ui-divider);
   background: var(--ui-surface-inset);
 }
 
 .diff-viewer-body > .file-tree ~ .diff-viewer-code {
-  border-left: 1px solid var(--ui-divider);
+  border-left: 0;
+}
+
+.diff-review-overlay-panel .diff-viewer-code {
+  border-top-left-radius: 0;
+  clip-path: none;
 }
 
 .diff-viewer-code {

@@ -2,20 +2,21 @@
    content. The active theme supplies the colors; native material can vary. */
 .workspace-layout-root {
   --workspace-surface-sheet: var(--canvas);
-  --workspace-chrome-neutral: color-mix(in srgb, var(--workspace-surface-sheet) 97%, black);
-  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 22%, var(--workspace-chrome-neutral)));
-  --workspace-chrome-ink: color-mix(in srgb, var(--text-strong) 75%, light-dark(black, white));
+  --workspace-chrome-neutral: var(--bg);
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 6%, var(--workspace-chrome-neutral)));
+  --workspace-chrome-ink: color-mix(in srgb, var(--text-strong) 84%, light-dark(black, white));
+  --workspace-chrome-ink-muted: color-mix(in srgb, var(--workspace-chrome-ink) 78%, transparent);
+  --workspace-chrome-ink-icon: color-mix(in srgb, var(--workspace-chrome-ink) 68%, transparent);
   --workspace-surface-raised: var(--panel-solid);
   --workspace-surface-recessed: var(--panel-soft);
   /* Share glass feedback with in-pane controls; retain the workspace fallback
      when the optional app-wide appearance owner is disabled. */
-  --workspace-control-hover: var(--ui-glass-control-hover, color-mix(in srgb, var(--panel-solid) 16%, transparent));
-  --workspace-control-selected: var(--ui-glass-control-selected, color-mix(in srgb, var(--panel-solid) 38%, transparent));
-  --workspace-control-pressed: var(--ui-glass-control-pressed, color-mix(in srgb, var(--panel-solid) 55%, transparent));
+  --workspace-control-hover: var(--ui-glass-control-hover, color-mix(in srgb, var(--workspace-chrome-ink) 5.5%, transparent));
+  --workspace-control-selected: var(--ui-glass-control-selected, color-mix(in srgb, var(--panel-solid) 94%, transparent));
+  --workspace-control-pressed: var(--ui-glass-control-pressed, color-mix(in srgb, var(--workspace-chrome-ink) 9.5%, transparent));
   --workspace-chrome: var(--workspace-surface-chrome);
-  /* Keep the accent wash stable while the neutral backing softens dark
-     backdrops. About 26% of the native material remains visible. */
-  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 73.6%, transparent);
+  /* Native glass keeps a quiet neutral tint so macOS vibrancy breathes cleanly. */
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 54%, transparent);
   --workspace-outer-texture-ink: color-mix(in srgb, var(--alto-outer-pattern-color, var(--workspace-chrome-ink)) 6%, transparent);
   --workspace-outer-texture-image: none;
   --workspace-outer-texture-size: var(--space-4) var(--space-4);
@@ -32,31 +33,54 @@
   font-family: var(--sans);
 }
 
-/* Dark glass needs its own backing: native material can remain bright when
-   the app's theme differs from macOS or a light window sits behind it. */
+/* Dark glass keeps enough backing to stay legible over bright windows while
+   still allowing subtle native vibrancy through. */
 html[data-alto-theme='dark'] .workspace-layout-root {
   --workspace-chrome-neutral: color-mix(in srgb, var(--workspace-surface-sheet) 55%, var(--bg));
-  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 10%, var(--workspace-chrome-neutral)));
-  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 95%, transparent);
-  --workspace-chrome-ink: var(--text);
-  --workspace-control-hover: color-mix(in srgb, var(--text) 7%, transparent);
-  --workspace-control-selected: color-mix(in srgb, var(--text) 14%, transparent);
-  --workspace-control-pressed: color-mix(in srgb, var(--text) 18%, transparent);
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 8%, var(--workspace-chrome-neutral)));
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 78%, transparent);
+  --workspace-chrome-ink: var(--text-strong);
+  --workspace-chrome-ink-muted: var(--text);
+  --workspace-chrome-ink-icon: color-mix(in srgb, var(--text) 78%, transparent);
+  --workspace-control-hover: color-mix(in srgb, white 7%, transparent);
+  --workspace-control-selected: color-mix(in srgb, white 13%, transparent);
+  --workspace-control-pressed: color-mix(in srgb, white 18%, transparent);
   --workspace-chrome: var(--workspace-surface-chrome);
+}
+
+/* Clean neutral matte: minimal translucency and quiet slate contrast. */
+html[data-alto-outer-style='matte'] .workspace-layout-root {
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 2%, var(--workspace-chrome-neutral)));
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 92%, transparent);
+}
+
+html[data-alto-theme='dark'][data-alto-outer-style='matte'] .workspace-layout-root {
+  --workspace-chrome-neutral: var(--bg);
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 2%, var(--workspace-chrome-neutral)));
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 97%, transparent);
+}
+
+/* Clearer tinted glass: deliberate chromatic wash at higher clarity. */
+html[data-alto-outer-style='tinted'] .workspace-layout-root {
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 18%, var(--panel-solid)));
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 48%, transparent);
+  --workspace-control-hover: color-mix(in srgb, var(--panel-solid) 38%, transparent);
+  --workspace-control-selected: color-mix(in srgb, var(--panel-solid) 92%, transparent);
+  --workspace-control-pressed: color-mix(in srgb, var(--panel-solid) 80%, transparent);
+}
+
+html[data-alto-theme='dark'][data-alto-outer-style='tinted'] .workspace-layout-root {
+  --workspace-surface-chrome: var(--alto-outer-default-background, color-mix(in srgb, var(--accent) 14%, var(--workspace-chrome-neutral)));
+  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 72%, transparent);
+  --workspace-control-hover: color-mix(in srgb, white 9%, transparent);
+  --workspace-control-selected: color-mix(in srgb, white 16%, transparent);
+  --workspace-control-pressed: color-mix(in srgb, white 21%, transparent);
 }
 
 /* Outer-pane choices change the frame paint, leaving the content palette and
    the Composer's independent glass material intact. */
 html[data-alto-outer-background='custom'] .workspace-layout-root {
   --workspace-surface-chrome: var(--alto-outer-background);
-}
-
-html[data-alto-outer-material='glass'][data-alto-outer-background='custom'] .workspace-layout-root {
-  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 73.6%, transparent);
-}
-
-html[data-alto-theme='dark'][data-alto-outer-material='glass'][data-alto-outer-background='custom'] .workspace-layout-root {
-  --workspace-material-tint: color-mix(in srgb, var(--workspace-surface-chrome) 95%, transparent);
 }
 
 html[data-alto-outer-material='solid'] .workspace-layout-root {
@@ -78,6 +102,8 @@ html[data-alto-outer-material='solid'] :is(.workspace-tabbar, .vertical-tab-rail
 
 html[data-alto-outer-text='custom'] .workspace-layout-root {
   --workspace-chrome-ink: var(--alto-outer-text);
+  --workspace-chrome-ink-muted: color-mix(in srgb, var(--alto-outer-text) 80%, transparent);
+  --workspace-chrome-ink-icon: color-mix(in srgb, var(--alto-outer-text) 70%, transparent);
   /* Floating menus can be children of a title bar. Preserve their content
      roles before the outer controls receive the chosen foreground. */
   --workspace-content-text: var(--text);
@@ -146,6 +172,7 @@ html[data-alto-outer-text='custom'] .workspace-layout-root {
 }
 
 .workspace-layout-root .activity-user:not(.activity-source-edit) {
+  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
   border-radius: var(--workspace-radius);
   corner-shape: round;
   padding-block: var(--space-4);
@@ -203,16 +230,16 @@ html[data-alto-outer-text='custom'] .workspace-layout-root {
 ):not(.workspace-split-vertical:not(.is-fullscreen-second) > .workspace-split-second *) {
   --text: var(--workspace-chrome-ink);
   --text-strong: var(--workspace-chrome-ink);
-  --muted: var(--workspace-chrome-ink);
-  --dim: var(--workspace-chrome-ink);
-  --text-muted: var(--workspace-chrome-ink);
-  --text-secondary: var(--workspace-chrome-ink);
-  --text-supporting: var(--workspace-chrome-ink);
-  --alto-button-color: var(--workspace-chrome-ink);
+  --muted: var(--workspace-chrome-ink-icon);
+  --dim: var(--workspace-chrome-ink-icon);
+  --text-muted: var(--workspace-chrome-ink-icon);
+  --text-secondary: var(--workspace-chrome-ink-muted);
+  --text-supporting: var(--workspace-chrome-ink-icon);
+  --alto-button-color: var(--workspace-chrome-ink-icon);
   --accent-focus: var(--workspace-chrome-ink);
   --ui-text: var(--workspace-chrome-ink);
   --ui-text-strong: var(--workspace-chrome-ink);
-  --ui-text-secondary: var(--workspace-chrome-ink);
+  --ui-text-secondary: var(--workspace-chrome-ink-muted);
   --ui-focus: var(--workspace-chrome-ink);
   --icon-opacity: 1;
   color: var(--workspace-chrome-ink);

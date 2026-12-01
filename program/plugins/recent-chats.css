@@ -50,7 +50,7 @@
   background: transparent;
   font: var(--weight-regular) var(--ui-size)/var(--ui-line) var(--ui-font);
   text-align: left;
-  cursor: default;
+  cursor: pointer;
 }
 
 .recent-chat-switcher-list button.selected {

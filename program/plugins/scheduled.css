@@ -20,7 +20,8 @@
   place-items: center;
   padding: 28px;
   background: var(--ui-scrim);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .scheduled-dialog {

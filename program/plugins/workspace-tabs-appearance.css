@@ -5,14 +5,15 @@
   --workspace-tab-action-size: var(--ui-icon-slot);
   --workspace-tab-action-inset: calc((var(--workspace-tab-row-height) - var(--workspace-tab-action-size)) / 2);
   --workspace-tab-trailing-inset: calc(2 * var(--workspace-tab-action-size) + var(--workspace-tab-action-inset));
-  --workspace-tab-ink: var(--workspace-chrome-ink);
-  --workspace-tab-secondary: var(--workspace-tab-ink);
+  --workspace-tab-ink: var(--workspace-chrome-ink-muted, var(--workspace-chrome-ink));
+  --workspace-tab-ink-active: var(--workspace-chrome-ink);
+  --workspace-tab-secondary: var(--workspace-chrome-ink-icon, var(--workspace-chrome-ink));
   --workspace-tab-hover: var(--workspace-control-hover);
   --workspace-tab-selected: var(--workspace-control-selected);
   --workspace-tab-pressed: var(--workspace-control-pressed);
-  --workspace-tab-focus: var(--workspace-tab-ink);
-  /* Enabled navigation needs readable ink on glass, including its icons,
-     counts, and running indicators. Semantic accent colors stay independent. */
+  --workspace-tab-focus: var(--workspace-chrome-ink);
+  /* Enabled navigation preserves tonal hierarchy on glass while keeping
+     labels and icons readable. Semantic status colors stay independent. */
   --muted: var(--workspace-tab-secondary);
   --dim: var(--workspace-tab-secondary);
   --text-muted: var(--workspace-tab-secondary);
@@ -26,8 +27,8 @@
   --alto-button-shadow: none;
   --alto-button-shadow-hover: none;
   --ui-text: var(--workspace-tab-ink);
-  --ui-text-strong: var(--workspace-tab-ink);
-  --ui-text-secondary: var(--workspace-tab-ink);
+  --ui-text-strong: var(--workspace-tab-ink-active);
+  --ui-text-secondary: var(--workspace-tab-secondary);
   --ui-focus: var(--workspace-tab-focus);
 }
 
@@ -168,15 +169,16 @@ html:not([data-desktop-platform='darwin']) .vertical-tab-rail:not(.is-collapsed)
   font-weight: var(--weight-medium);
 }
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab:hover:not([data-tab-drop]) {
-  color: var(--workspace-tab-ink);
+  color: var(--workspace-tab-ink-active);
   background: var(--workspace-tab-hover);
 }
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.workspace-tab-group-label:hover:not([data-tab-drop]) {
+  color: var(--workspace-tab-ink-active);
   background: var(--workspace-tab-hover);
 }
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.is-active:not([data-tab-drop]),
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.workspace-tab-group-label.is-active:not([data-tab-drop]) {
-  color: var(--text-strong);
+  color: var(--workspace-tab-ink-active);
   border-color: transparent;
   background: var(--workspace-tab-selected);
   font-weight: var(--weight-medium);
@@ -200,7 +202,7 @@ html:not([data-desktop-platform='darwin']) .vertical-tab-rail:not(.is-collapsed)
   .vertical-tab-rail-toggle,
   .workspace-tabbar-tools button
 ):hover:not(:disabled) {
-  color: var(--workspace-tab-ink);
+  color: var(--workspace-tab-ink-active);
   background: var(--workspace-tab-hover);
 }
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabbar-tools :is(
@@ -213,7 +215,7 @@ html:not([data-desktop-platform='darwin']) .vertical-tab-rail:not(.is-collapsed)
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab:focus-visible:not([data-tab-drop]),
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.workspace-tab-group-label:focus-visible:not([data-tab-drop]),
 :is(.workspace-tabbar, .vertical-tab-rail) :is(.workspace-tab, .workspace-tab-close, .workspace-tab-add, .vertical-tab-rail-toggle, .workspace-tabbar-tools button, .workspace-history-controls > button):focus-visible:not([data-tab-drop]) {
-  color: var(--text-strong);
+  color: var(--workspace-tab-ink-active);
   outline: 2px solid var(--workspace-tab-focus);
   outline-offset: -2px;
   background: var(--workspace-tab-selected);
@@ -223,7 +225,7 @@ html:not([data-desktop-platform='darwin']) .vertical-tab-rail:not(.is-collapsed)
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.is-active:active:not([data-tab-drop]),
 :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.workspace-tab-group-label:active:not([data-tab-drop]),
 :is(.workspace-tabbar, .vertical-tab-rail) :is(.workspace-tab-close, .workspace-tab-add, .vertical-tab-rail-toggle, .workspace-tabbar-tools button, .workspace-history-controls > button):active:not(:disabled) {
-  color: var(--text-strong);
+  color: var(--workspace-tab-ink-active);
   background: var(--workspace-tab-pressed);
 }
 /* Pointer feedback is immediate; group labels and members retain their

@@ -428,7 +428,6 @@ function TourPane({
         </span>
         <label
           className={`${paneToolbarStyles.picker} diff-viewer-commit-picker has-leading-icon`}
-          title={commitsLoading ? 'Loading recent commits…' : 'Choose branch, working tree, or commit'}
         >
           <GitCommit size={13} strokeWidth={1.7} aria-hidden="true" />
           <select value={choice} aria-label="Choose tour revision" onChange={(event) => setChoice(event.target.value)}>

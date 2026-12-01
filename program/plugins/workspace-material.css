@@ -20,7 +20,7 @@
     /* The rounded fill defines the edge; an overlaid hairline would be
        antialiased again by the corner cutout. */
     --workspace-sheet-edge: 0px;
-    --workspace-sheet-shadow: 0 1px 12px rgb(0 0 0 / 8%), 0 0 3px rgb(0 0 0 / 4%);
+    --workspace-sheet-shadow: var(--shadow-workspace-sheet);
     --workspace-chrome-texture-image: none;
     background-color: var(--workspace-material-tint, color-mix(in srgb, var(--panel-solid) 16%, transparent));
   }

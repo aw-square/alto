@@ -173,7 +173,11 @@
 }
 
 .alto-segment:where(:hover:not(:disabled)) { background: var(--ui-hover); }
-.alto-segment:where([aria-pressed='true'], [aria-selected='true'], .active, .is-selected) { color: var(--ui-text-strong); background: var(--ui-selected); }
+.alto-segment:where([aria-pressed='true'], [aria-selected='true'], .active, .is-selected) {
+  color: var(--ui-text-strong);
+  background: var(--ui-segment-active);
+  box-shadow: var(--shadow-segment-active);
+}
 .alto-segment:where(:active:not(:disabled)) { background: var(--ui-pressed); }
 .alto-segment:where(:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 .alto-segment:where(:disabled) { opacity: 0.48; cursor: not-allowed; }
@@ -196,7 +200,7 @@
   color: var(--ui-text);
   border-color: var(--ui-divider);
   background: var(--ui-surface);
-  box-shadow: none;
+  box-shadow: var(--shadow-control-subtle);
 }
 
 :root :is(.ui-metric, .ui-list-item) {
@@ -213,8 +217,48 @@
 }
 
 :root .activity-markdown .markdown-table-shell {
-  border-radius: var(--ui-row-radius);
+  margin: var(--space-3) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
+
+:root .activity-markdown .markdown-table-shell table {
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--type-label);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+:root .activity-markdown :is(th, td) {
+  padding: calc(var(--space-2) + var(--space-1) / 2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  vertical-align: top;
+}
+
+:root .activity-markdown :is(th, td)[align='center'] { text-align: center; }
+:root .activity-markdown :is(th, td)[align='right'] { text-align: right; }
+:root .activity-markdown :is(th, td):first-child { padding-left: 0; }
+:root .activity-markdown :is(th, td):last-child { padding-right: 0; }
+:root .activity-markdown td strong { color: var(--text-strong); font-weight: var(--weight-semibold); }
+:root .activity-markdown table > :last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
+
+:root .activity-markdown th {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  color: var(--ui-text-secondary);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+:root .activity-markdown th:not(:last-child) { padding-right: var(--space-4); }
 
 :root :is(.ui-empty, .history-empty) { color: var(--ui-text-secondary); }
 :root .ui-empty {

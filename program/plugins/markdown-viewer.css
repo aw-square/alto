@@ -83,8 +83,8 @@
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--type-reading);
-  font-weight: var(--weight-reading, 430);
-  line-height: var(--line-reading, 1.55);
+  font-weight: var(--weight-reading, var(--weight-regular));
+  line-height: var(--line-reading, var(--line-body));
   word-break: break-word;
 }
 
@@ -161,11 +161,12 @@
 .markdown-viewer-loading svg { animation: markdown-viewer-spin 1.8s linear infinite; }
 .markdown-viewer-error { flex-direction: column; }
 .markdown-viewer-error button {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  background: var(--panel-soft);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--ui-control-radius);
+  color: var(--ui-text);
+  background: var(--ui-control-fill);
+  cursor: pointer;
 }
 
 @keyframes markdown-viewer-spin { to { transform: rotate(360deg); } }

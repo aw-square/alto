@@ -70,15 +70,15 @@
   width: min(340px, calc(100cqw - 62px));
   min-width: 0;
   overflow: hidden;
-  padding: 10px 12px;
-  color: var(--text);
-  border: 1px solid color-mix(in srgb, var(--border) 82%, white);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--panel) 96%, white);
-  box-shadow: 0 10px 24px rgba(32, 35, 48, 0.09), 0 1px 4px rgba(32, 35, 48, 0.04);
+  padding: var(--ui-panel-inset);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-panel);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-panel-shadow);
   pointer-events: none;
-  -webkit-backdrop-filter: blur(24px) saturate(112%);
-  backdrop-filter: blur(24px) saturate(112%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .scrollback-preview strong,
@@ -89,9 +89,9 @@
 }
 
 .scrollback-preview strong {
-  color: var(--text-strong);
-  font-size: 12.5px;
-  font-weight: 540;
+  color: var(--ui-text-strong);
+  font-size: var(--ui-size);
+  font-weight: var(--ui-weight);
   line-height: 1.4;
   -webkit-line-clamp: 1;
 }

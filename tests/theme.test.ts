@@ -22,7 +22,7 @@ describe('theme preferences', () => {
       accent: '#7c3aed',
       chrome: 'alto',
       code: 'alto',
-      outerPane: { material: 'glass', background: null, text: null, texture: 'auto' },
+      outerPane: { material: 'glass', style: 'native', background: null, text: null, texture: 'auto' },
     })
     expect(themeDefaults()).toEqual(DEFAULT_THEME)
   })
@@ -33,7 +33,7 @@ describe('theme preferences', () => {
       accent: '#aabbcc',
       chrome: 'alto',
       code: 'alto',
-      outerPane: { material: 'glass', background: null, text: null, texture: 'auto' },
+      outerPane: { material: 'glass', style: 'native', background: null, text: null, texture: 'auto' },
     })
     expect(parseThemePreference({ mode: 'sepia', accent: 'purple' })).toEqual(DEFAULT_THEME)
     expect(normalizeAccent('#123456')).toBe('#123456')
@@ -41,10 +41,16 @@ describe('theme preferences', () => {
     expect(normalizeChromeTheme('paper')).toBe('paper')
     expect(normalizeChromeTheme('graphite')).toBe('graphite')
     expect(normalizeChromeTheme('black')).toBe('black')
+    for (const theme of ['catppuccin', 'tokyo-night', 'rose-pine', 'solarized', 'gruvbox', 'nord', 'one', 'github', 'dracula', 'flexoki'] as const) {
+      expect(normalizeChromeTheme(theme)).toBe(theme)
+    }
     expect(normalizeChromeTheme('blue')).toBe('alto')
     expect(normalizeCodeTheme('github')).toBe('github')
     expect(normalizeCodeTheme('nord')).toBe('nord')
-    expect(normalizeCodeTheme('dracula')).toBe('alto')
+    for (const theme of ['catppuccin', 'tokyo-night', 'rose-pine', 'solarized', 'gruvbox', 'one', 'dracula', 'flexoki'] as const) {
+      expect(normalizeCodeTheme(theme)).toBe(theme)
+    }
+    expect(normalizeCodeTheme('unknown-theme')).toBe('alto')
   })
 
   it('keeps stored mode and accent preferences while adding palette defaults', () => {
@@ -58,30 +64,33 @@ describe('theme preferences', () => {
       accent: '#336699',
       chrome: 'ink',
       code: 'muted',
-      outerPane: { material: 'glass', background: null, text: null, texture: 'auto' },
+      outerPane: { material: 'glass', style: 'native', background: null, text: null, texture: 'auto' },
     })
   })
 
   it('validates independent outer pane colors while retaining automatic choices', () => {
     expect(parseOuterPanePreference({ material: 'solid', background: ' #ABCDEF ', text: '#CCDDEE' }))
-      .toEqual({ material: 'solid', background: '#abcdef', text: '#ccddee', texture: 'auto' })
+      .toEqual({ material: 'solid', style: 'native', background: '#abcdef', text: '#ccddee', texture: 'auto' })
     for (const value of [undefined, null, [], 'black', {
-      material: 'opaque', background: '#000', text: 'url(https://example.com)',
+      material: 'opaque', style: 'frosted', background: '#000', text: 'url(https://example.com)',
     }]) expect(parseOuterPanePreference(value)).toEqual(DEFAULT_THEME.outerPane)
     expect(parseOuterPanePreference({ material: 'solid', background: null, text: '#ffffff' }))
-      .toEqual({ material: 'solid', background: null, text: '#ffffff', texture: 'auto' })
+      .toEqual({ material: 'solid', style: 'native', background: null, text: '#ffffff', texture: 'auto' })
+    for (const style of ['native', 'matte', 'tinted'] as const) {
+      expect(parseOuterPanePreference({ style })).toEqual({ ...DEFAULT_THEME.outerPane, style })
+    }
   })
 
   it('restores saved outer colors and respects configured defaults for older preferences', () => {
     const defaults = themeDefaults({
       defaultOuterPane: { material: 'solid', background: '#000000', text: null },
     })
-    expect(defaults.outerPane).toEqual({ material: 'solid', background: '#000000', text: null, texture: 'auto' })
+    expect(defaults.outerPane).toEqual({ material: 'solid', style: 'native', background: '#000000', text: null, texture: 'auto' })
     expect(parseThemePreference({ mode: 'dark', accent: '#336699' }, defaults))
       .toMatchObject({ mode: 'dark', accent: '#336699', outerPane: defaults.outerPane })
     expect(parseThemePreference({
       outerPane: { material: 'solid', background: '#123456', text: '#FEDCBA' },
-    }).outerPane).toEqual({ material: 'solid', background: '#123456', text: '#fedcba', texture: 'auto' })
+    }).outerPane).toEqual({ material: 'solid', style: 'native', background: '#123456', text: '#fedcba', texture: 'auto' })
     expect(parseThemePreference({
       outerPane: { material: 'glass', background: null, text: null },
     }, defaults).outerPane).toEqual(DEFAULT_THEME.outerPane)
@@ -112,7 +121,7 @@ describe('theme preferences', () => {
   })
 
   it('chooses readable automatic outer text without changing the saved preference', () => {
-    const outer = { material: 'solid' as const, background: '#000000', text: null, texture: 'none' as const }
+    const outer = { material: 'solid' as const, style: 'native' as const, background: '#000000', text: null, texture: 'none' as const }
     expect(resolveOuterPaneTextColor(outer)).toBe('#ffffff')
     expect(resolveOuterPaneTextColor({ ...outer, background: '#ffffff' })).toBe('#000000')
     expect(resolveOuterPaneTextColor({ ...outer, text: '#cceeff' })).toBe('#cceeff')
@@ -154,8 +163,10 @@ describe('theme preferences', () => {
   })
 
   it('shares the opaque glass tint with the default solid background', () => {
-    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'light', '#eef0f3', '#f2f3f6', '#f8f9fb')).toBe('#e4daf9')
-    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'dark', '#181a20', '#1d2027', '#262931')).toBe('#242038')
+    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'light', '#eef0f3', '#f2f3f6', '#f8f9fb')).toBe('#e7e5f3')
+    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'dark', '#181a20', '#1d2027', '#262931')).toBe('#232034')
+    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'light', '#eef0f3', '#f2f3f6', '#f8f9fb', 'matte')).toBe('#ececf3')
+    expect(resolveDefaultOuterPaneBackground('#7c3aed', 'light', '#eef0f3', '#f2f3f6', '#f8f9fb', 'tinted')).toBe('#e2d7f8')
   })
 
   it('uses the shared default for automatic solid colors while preserving explicit choices', () => {

@@ -39,8 +39,11 @@ html[data-alto-theme='dark'] {
   --green: #74b995;
   --red: #df7b85;
   --yellow: #c7a261;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.16), 0 8px 24px rgba(0, 0, 0, 0.13);
-  --shadow-panel: 0 2px 5px rgba(0, 0, 0, 0.18), 0 18px 45px rgba(0, 0, 0, 0.2);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.26), 0 16px 40px rgba(0, 0, 0, 0.3);
+  --shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.3), 0 16px 36px rgba(0, 0, 0, 0.34);
+  --shadow-modal: 0 10px 28px rgba(0, 0, 0, 0.38), 0 28px 68px rgba(0, 0, 0, 0.5);
+  --shadow-chat: 0 0 0 1px rgba(255, 255, 255, 0.055), 0 3px 10px rgba(0, 0, 0, 0.24), 0 14px 34px rgba(0, 0, 0, 0.32);
   --header-cluster: rgba(36, 39, 48, 0.84);
   --header-cluster-border: rgba(255, 255, 255, 0.07);
   --header-cluster-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 7px 20px rgba(0, 0, 0, 0.14);
@@ -94,22 +97,27 @@ html[data-alto-theme='dark'] .ghostty-terminal-surface {
 html[data-alto-theme='dark'] .shell-kernel main:not(.program-modal-content) {
   background:
     radial-gradient(circle at 51% -18%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 40%),
-    linear-gradient(135deg, #1f2229 0%, #1c1f26 54%, #191c22 100%);
+    linear-gradient(135deg, color-mix(in srgb, var(--panel-solid) 32%, var(--bg)) 0%, var(--bg) 54%, color-mix(in srgb, var(--bg) 92%, black) 100%);
 }
 
 html[data-alto-theme='dark'] .conversation-pane {
   background: var(--canvas);
 }
 
-html[data-alto-theme='dark'] .activity-user {
-  background: #272a33;
+html[data-alto-theme='dark'] .activity-user,
+html[data-alto-theme-plugin='active'][data-alto-chrome-theme][data-alto-theme='dark'] .activity-user {
+  background: var(--panel-soft);
 }
 
 html[data-alto-theme='dark'] .activity-reasoning,
 html[data-alto-theme='dark'] .activity-command,
 html[data-alto-theme='dark'] .activity-tool,
-html[data-alto-theme='dark'] .composer-inline-code-block {
-  background: rgba(42, 45, 55, 0.78);
+html[data-alto-theme='dark'] .composer-inline-code-block,
+html[data-alto-theme-plugin='active'][data-alto-chrome-theme][data-alto-theme='dark'] .activity-reasoning,
+html[data-alto-theme-plugin='active'][data-alto-chrome-theme][data-alto-theme='dark'] .activity-command,
+html[data-alto-theme-plugin='active'][data-alto-chrome-theme][data-alto-theme='dark'] .activity-tool,
+html[data-alto-theme-plugin='active'][data-alto-chrome-theme][data-alto-theme='dark'] .composer-inline-code-block {
+  background: color-mix(in srgb, var(--panel-soft) 82%, transparent);
 }
 
 html[data-alto-theme='dark'] .browser-workspace-pane,
@@ -150,8 +158,8 @@ html[data-alto-theme='dark'] .browser-workspace-unavailable {
 }
 .theme-mode-picker button.active {
   color: var(--ui-text-strong);
-  background: var(--ui-selected);
-  box-shadow: none;
+  background: var(--ui-segment-active);
+  box-shadow: var(--shadow-segment-active);
 }
 
 .theme-accent-control {
@@ -281,7 +289,7 @@ html[data-alto-theme='dark'] .browser-workspace-unavailable {
 }
 
 .theme-palette-control select {
-  width: 150px;
+  width: 176px;
   min-width: 0;
   flex: 0 1 auto;
 }
@@ -313,15 +321,15 @@ html[data-alto-theme='dark'] .browser-workspace-unavailable {
    Alto's existing surface tokens so feature plugins inherit the selection. */
 html[data-alto-chrome-theme='alto'][data-alto-theme='light'],
 html[data-alto-chrome-theme='black'][data-alto-theme='light'] {
-  --alto-chrome-bg: #eef0f3;
-  --alto-chrome-canvas: #f2f3f6;
-  --alto-chrome-panel: #f8f9fb;
-  --alto-chrome-raised: #f6f7f9;
-  --alto-chrome-soft: #e9ebef;
-  --alto-chrome-text: #4d5368;
-  --alto-chrome-strong: #353a4e;
-  --alto-chrome-muted: #898fa1;
-  --alto-chrome-dim: #a2a7b4;
+  --alto-chrome-bg: #edeff3;
+  --alto-chrome-canvas: #f7f8fa;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #fafbfd;
+  --alto-chrome-soft: #eceef3;
+  --alto-chrome-text: #252a38;
+  --alto-chrome-strong: #121622;
+  --alto-chrome-muted: #666e83;
+  --alto-chrome-dim: #8a91a4;
 }
 
 html[data-alto-chrome-theme='alto'][data-alto-theme='dark'],
@@ -415,6 +423,307 @@ html[data-alto-chrome-theme='ink'][data-alto-theme='dark'] {
   --alto-chrome-dim: #6d737e;
 }
 
+/* Standard developer color themes (Light + Dark pairs). */
+html[data-alto-chrome-theme='catppuccin'][data-alto-theme='light'] {
+  --alto-chrome-bg: #e6e9ef;
+  --alto-chrome-canvas: #eff1f5;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #f8f9fc;
+  --alto-chrome-soft: #dce0e8;
+  --alto-chrome-text: #4c4f69;
+  --alto-chrome-strong: #2c2f44;
+  --alto-chrome-muted: #6c6f85;
+  --alto-chrome-dim: #8c8fa1;
+  --alto-chrome-green: #40a02b;
+  --alto-chrome-red: #d20f39;
+  --alto-chrome-yellow: #df8e1d;
+}
+
+html[data-alto-chrome-theme='catppuccin'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #181825;
+  --alto-chrome-canvas: #1e1e2e;
+  --alto-chrome-panel: #262639;
+  --alto-chrome-raised: #232334;
+  --alto-chrome-soft: #313244;
+  --alto-chrome-text: #cdd6f4;
+  --alto-chrome-strong: #eef2ff;
+  --alto-chrome-muted: #9399b2;
+  --alto-chrome-dim: #6c7086;
+  --alto-chrome-green: #a6e3a1;
+  --alto-chrome-red: #f38ba8;
+  --alto-chrome-yellow: #f9e2af;
+}
+
+html[data-alto-chrome-theme='tokyo-night'][data-alto-theme='light'] {
+  --alto-chrome-bg: #d5d6db;
+  --alto-chrome-canvas: #e6e7ed;
+  --alto-chrome-panel: #f4f5f8;
+  --alto-chrome-raised: #eef0f5;
+  --alto-chrome-soft: #d9dce6;
+  --alto-chrome-text: #343b58;
+  --alto-chrome-strong: #1d2238;
+  --alto-chrome-muted: #5a6386;
+  --alto-chrome-dim: #7e86a4;
+  --alto-chrome-green: #485e30;
+  --alto-chrome-red: #8c4351;
+  --alto-chrome-yellow: #8f5e15;
+}
+
+html[data-alto-chrome-theme='tokyo-night'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #16161e;
+  --alto-chrome-canvas: #1a1b26;
+  --alto-chrome-panel: #222536;
+  --alto-chrome-raised: #1f2232;
+  --alto-chrome-soft: #292e42;
+  --alto-chrome-text: #c0caf5;
+  --alto-chrome-strong: #e4ebff;
+  --alto-chrome-muted: #8691bc;
+  --alto-chrome-dim: #565f89;
+  --alto-chrome-green: #9ece6a;
+  --alto-chrome-red: #f7768e;
+  --alto-chrome-yellow: #e0af68;
+}
+
+html[data-alto-chrome-theme='rose-pine'][data-alto-theme='light'] {
+  --alto-chrome-bg: #f2e9e1;
+  --alto-chrome-canvas: #faf4ed;
+  --alto-chrome-panel: #fffaf3;
+  --alto-chrome-raised: #fbf6ef;
+  --alto-chrome-soft: #ede3d9;
+  --alto-chrome-text: #575279;
+  --alto-chrome-strong: #2f2b48;
+  --alto-chrome-muted: #797593;
+  --alto-chrome-dim: #9893a5;
+  --alto-chrome-green: #286983;
+  --alto-chrome-red: #b4637a;
+  --alto-chrome-yellow: #ea9d34;
+}
+
+html[data-alto-chrome-theme='rose-pine'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #191724;
+  --alto-chrome-canvas: #1f1d2e;
+  --alto-chrome-panel: #26233a;
+  --alto-chrome-raised: #232035;
+  --alto-chrome-soft: #312d47;
+  --alto-chrome-text: #e0def4;
+  --alto-chrome-strong: #f5f4ff;
+  --alto-chrome-muted: #908caa;
+  --alto-chrome-dim: #6e6a86;
+  --alto-chrome-green: #9ccfd8;
+  --alto-chrome-red: #eb6f92;
+  --alto-chrome-yellow: #f6c177;
+}
+
+html[data-alto-chrome-theme='solarized'][data-alto-theme='light'] {
+  --alto-chrome-bg: #eee8d5;
+  --alto-chrome-canvas: #fdf6e3;
+  --alto-chrome-panel: #fffbf0;
+  --alto-chrome-raised: #faf2dd;
+  --alto-chrome-soft: #e9e2ce;
+  --alto-chrome-text: #586e75;
+  --alto-chrome-strong: #073642;
+  --alto-chrome-muted: #657b83;
+  --alto-chrome-dim: #93a1a1;
+  --alto-chrome-green: #859900;
+  --alto-chrome-red: #dc322f;
+  --alto-chrome-yellow: #b58900;
+}
+
+html[data-alto-chrome-theme='solarized'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #00212b;
+  --alto-chrome-canvas: #002b36;
+  --alto-chrome-panel: #073642;
+  --alto-chrome-raised: #04303c;
+  --alto-chrome-soft: #0c3f4d;
+  --alto-chrome-text: #93a1a1;
+  --alto-chrome-strong: #eee8d5;
+  --alto-chrome-muted: #839496;
+  --alto-chrome-dim: #586e75;
+  --alto-chrome-green: #859900;
+  --alto-chrome-red: #dc322f;
+  --alto-chrome-yellow: #b58900;
+}
+
+html[data-alto-chrome-theme='gruvbox'][data-alto-theme='light'] {
+  --alto-chrome-bg: #ebdbb2;
+  --alto-chrome-canvas: #fbf1c7;
+  --alto-chrome-panel: #fef8e2;
+  --alto-chrome-raised: #f7ecc0;
+  --alto-chrome-soft: #e6d5a8;
+  --alto-chrome-text: #3c3836;
+  --alto-chrome-strong: #282828;
+  --alto-chrome-muted: #665c54;
+  --alto-chrome-dim: #928374;
+  --alto-chrome-green: #79740e;
+  --alto-chrome-red: #cc241d;
+  --alto-chrome-yellow: #b57614;
+}
+
+html[data-alto-chrome-theme='gruvbox'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #1d2021;
+  --alto-chrome-canvas: #282828;
+  --alto-chrome-panel: #32302f;
+  --alto-chrome-raised: #2e2c2b;
+  --alto-chrome-soft: #3c3836;
+  --alto-chrome-text: #ebdbb2;
+  --alto-chrome-strong: #fbf1c7;
+  --alto-chrome-muted: #a89984;
+  --alto-chrome-dim: #7c6f64;
+  --alto-chrome-green: #b8bb26;
+  --alto-chrome-red: #fb4934;
+  --alto-chrome-yellow: #fabd2f;
+}
+
+html[data-alto-chrome-theme='nord'][data-alto-theme='light'] {
+  --alto-chrome-bg: #e5e9f0;
+  --alto-chrome-canvas: #eceff4;
+  --alto-chrome-panel: #f8fafc;
+  --alto-chrome-raised: #f3f6fa;
+  --alto-chrome-soft: #dfe5ef;
+  --alto-chrome-text: #2e3440;
+  --alto-chrome-strong: #1d222c;
+  --alto-chrome-muted: #4c566a;
+  --alto-chrome-dim: #7b88a1;
+  --alto-chrome-green: #5e8a6b;
+  --alto-chrome-red: #bf616a;
+  --alto-chrome-yellow: #c69445;
+}
+
+html[data-alto-chrome-theme='nord'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #242933;
+  --alto-chrome-canvas: #2e3440;
+  --alto-chrome-panel: #353c4a;
+  --alto-chrome-raised: #323846;
+  --alto-chrome-soft: #3b4252;
+  --alto-chrome-text: #d8dee9;
+  --alto-chrome-strong: #eceff4;
+  --alto-chrome-muted: #9aa5b8;
+  --alto-chrome-dim: #6c778c;
+  --alto-chrome-green: #a3be8c;
+  --alto-chrome-red: #bf616a;
+  --alto-chrome-yellow: #ebcb8b;
+}
+
+html[data-alto-chrome-theme='one'][data-alto-theme='light'] {
+  --alto-chrome-bg: #eaeaea;
+  --alto-chrome-canvas: #fafafa;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #f7f7f8;
+  --alto-chrome-soft: #ebebee;
+  --alto-chrome-text: #383a42;
+  --alto-chrome-strong: #1f2128;
+  --alto-chrome-muted: #696c77;
+  --alto-chrome-dim: #9d9fa7;
+  --alto-chrome-green: #50a14f;
+  --alto-chrome-red: #e45649;
+  --alto-chrome-yellow: #c18401;
+}
+
+html[data-alto-chrome-theme='one'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #21252b;
+  --alto-chrome-canvas: #282c34;
+  --alto-chrome-panel: #2f343f;
+  --alto-chrome-raised: #2c313b;
+  --alto-chrome-soft: #353b47;
+  --alto-chrome-text: #abb2bf;
+  --alto-chrome-strong: #e6edf3;
+  --alto-chrome-muted: #868d9b;
+  --alto-chrome-dim: #5c6370;
+  --alto-chrome-green: #98c379;
+  --alto-chrome-red: #e06c75;
+  --alto-chrome-yellow: #e5c07b;
+}
+
+html[data-alto-chrome-theme='github'][data-alto-theme='light'] {
+  --alto-chrome-bg: #f0f3f6;
+  --alto-chrome-canvas: #f6f8fa;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #ffffff;
+  --alto-chrome-soft: #eaeef2;
+  --alto-chrome-text: #1f2328;
+  --alto-chrome-strong: #0d1117;
+  --alto-chrome-muted: #59636e;
+  --alto-chrome-dim: #818b98;
+  --alto-chrome-green: #1a7f37;
+  --alto-chrome-red: #cf222e;
+  --alto-chrome-yellow: #9a6700;
+}
+
+html[data-alto-chrome-theme='github'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #090d13;
+  --alto-chrome-canvas: #0d1117;
+  --alto-chrome-panel: #161b22;
+  --alto-chrome-raised: #141920;
+  --alto-chrome-soft: #21262d;
+  --alto-chrome-text: #d0d7de;
+  --alto-chrome-strong: #f0f6fc;
+  --alto-chrome-muted: #8b949e;
+  --alto-chrome-dim: #6e7681;
+  --alto-chrome-green: #3fb950;
+  --alto-chrome-red: #f85149;
+  --alto-chrome-yellow: #d29922;
+}
+
+html[data-alto-chrome-theme='dracula'][data-alto-theme='light'] {
+  --alto-chrome-bg: #ece9e2;
+  --alto-chrome-canvas: #f7f6f2;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #fbfaf7;
+  --alto-chrome-soft: #eae6df;
+  --alto-chrome-text: #1f1f29;
+  --alto-chrome-strong: #121218;
+  --alto-chrome-muted: #616075;
+  --alto-chrome-dim: #8a899c;
+  --alto-chrome-green: #14710a;
+  --alto-chrome-red: #cb3a2a;
+  --alto-chrome-yellow: #9e6700;
+}
+
+html[data-alto-chrome-theme='dracula'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #21222c;
+  --alto-chrome-canvas: #282a36;
+  --alto-chrome-panel: #313444;
+  --alto-chrome-raised: #2d303f;
+  --alto-chrome-soft: #383b4d;
+  --alto-chrome-text: #f8f8f2;
+  --alto-chrome-strong: #ffffff;
+  --alto-chrome-muted: #9ba4c4;
+  --alto-chrome-dim: #6272a4;
+  --alto-chrome-green: #50fa7b;
+  --alto-chrome-red: #ff5555;
+  --alto-chrome-yellow: #f1fa8c;
+}
+
+html[data-alto-chrome-theme='flexoki'][data-alto-theme='light'] {
+  --alto-chrome-bg: #f2f0e5;
+  --alto-chrome-canvas: #fffcf0;
+  --alto-chrome-panel: #fffef7;
+  --alto-chrome-raised: #faf7eb;
+  --alto-chrome-soft: #e6e4d9;
+  --alto-chrome-text: #100f0f;
+  --alto-chrome-strong: #100f0f;
+  --alto-chrome-muted: #575653;
+  --alto-chrome-dim: #878580;
+  --alto-chrome-green: #66800b;
+  --alto-chrome-red: #af3029;
+  --alto-chrome-yellow: #ad8301;
+}
+
+html[data-alto-chrome-theme='flexoki'][data-alto-theme='dark'] {
+  --alto-chrome-bg: #100f0f;
+  --alto-chrome-canvas: #1c1b1a;
+  --alto-chrome-panel: #242321;
+  --alto-chrome-raised: #201f1d;
+  --alto-chrome-soft: #282726;
+  --alto-chrome-text: #cecdc3;
+  --alto-chrome-strong: #f2f0e5;
+  --alto-chrome-muted: #878580;
+  --alto-chrome-dim: #575653;
+  --alto-chrome-green: #879a39;
+  --alto-chrome-red: #d14d41;
+  --alto-chrome-yellow: #d0a215;
+}
+
 html[data-alto-theme-plugin='active'][data-alto-chrome-theme] {
   color: var(--alto-chrome-text);
   background: var(--alto-chrome-bg);
@@ -434,6 +743,9 @@ html[data-alto-theme-plugin='active'][data-alto-chrome-theme] {
   --dim: var(--alto-chrome-dim);
   --text: var(--alto-chrome-text);
   --text-strong: var(--alto-chrome-strong);
+  --green: var(--alto-chrome-green, light-dark(#4f9b76, #74b995));
+  --red: var(--alto-chrome-red, light-dark(#c8616c, #df7b85));
+  --yellow: var(--alto-chrome-yellow, light-dark(#b48a43, #c7a261));
   --header-cluster: color-mix(in srgb, var(--alto-chrome-panel) 80%, transparent);
   --header-cluster-border: color-mix(in srgb, var(--alto-chrome-strong) 8%, transparent);
 }
@@ -559,6 +871,278 @@ html[data-alto-code-theme='nord'][data-alto-theme='dark'] {
   --code-block-variable: #d8dee9;
   --code-block-property: #ebcb8b;
   --code-block-regex: #d08770;
+}
+
+html[data-alto-code-theme='catppuccin'][data-alto-theme='light'] {
+  --code-block-background: #eff1f5;
+  --code-block-text: #4c4f69;
+  --code-block-muted: #6c6f85;
+  --code-block-comment: #8c8fa1;
+  --code-block-punctuation: #5c5f77;
+  --code-block-keyword: #8839ef;
+  --code-block-function: #1e66f5;
+  --code-block-class: #df8e1d;
+  --code-block-string: #40a02b;
+  --code-block-number: #fe640b;
+  --code-block-operator: #04a5e5;
+  --code-block-variable: #4c4f69;
+  --code-block-property: #179299;
+  --code-block-regex: #ea76cb;
+}
+
+html[data-alto-code-theme='catppuccin'][data-alto-theme='dark'] {
+  --code-block-background: #1e1e2e;
+  --code-block-text: #cdd6f4;
+  --code-block-muted: #9399b2;
+  --code-block-comment: #6c7086;
+  --code-block-punctuation: #bac2de;
+  --code-block-keyword: #cba6f7;
+  --code-block-function: #89b4fa;
+  --code-block-class: #f9e2af;
+  --code-block-string: #a6e3a1;
+  --code-block-number: #fab387;
+  --code-block-operator: #89dceb;
+  --code-block-variable: #cdd6f4;
+  --code-block-property: #94e2d5;
+  --code-block-regex: #f5c2e7;
+}
+
+html[data-alto-code-theme='tokyo-night'][data-alto-theme='light'] {
+  --code-block-background: #e6e7ed;
+  --code-block-text: #343b58;
+  --code-block-muted: #5a6386;
+  --code-block-comment: #7e86a4;
+  --code-block-punctuation: #4c5375;
+  --code-block-keyword: #5a4a78;
+  --code-block-function: #2959aa;
+  --code-block-class: #0f4b6e;
+  --code-block-string: #385f0d;
+  --code-block-number: #965027;
+  --code-block-operator: #006c86;
+  --code-block-variable: #343b58;
+  --code-block-property: #166775;
+  --code-block-regex: #8c4351;
+}
+
+html[data-alto-code-theme='tokyo-night'][data-alto-theme='dark'] {
+  --code-block-background: #1a1b26;
+  --code-block-text: #c0caf5;
+  --code-block-muted: #8691bc;
+  --code-block-comment: #565f89;
+  --code-block-punctuation: #a9b1d6;
+  --code-block-keyword: #bb9af7;
+  --code-block-function: #7aa2f7;
+  --code-block-class: #2ac3de;
+  --code-block-string: #9ece6a;
+  --code-block-number: #ff9e64;
+  --code-block-operator: #89ddff;
+  --code-block-variable: #c0caf5;
+  --code-block-property: #73daca;
+  --code-block-regex: #f7768e;
+}
+
+html[data-alto-code-theme='rose-pine'][data-alto-theme='light'] {
+  --code-block-background: #faf4ed;
+  --code-block-text: #575279;
+  --code-block-muted: #797593;
+  --code-block-comment: #9893a5;
+  --code-block-punctuation: #797593;
+  --code-block-keyword: #286983;
+  --code-block-function: #d7827e;
+  --code-block-class: #56949f;
+  --code-block-string: #ea9d34;
+  --code-block-number: #b4637a;
+  --code-block-operator: #797593;
+  --code-block-variable: #575279;
+  --code-block-property: #907aa9;
+  --code-block-regex: #b4637a;
+}
+
+html[data-alto-code-theme='rose-pine'][data-alto-theme='dark'] {
+  --code-block-background: #1f1d2e;
+  --code-block-text: #e0def4;
+  --code-block-muted: #908caa;
+  --code-block-comment: #6e6a86;
+  --code-block-punctuation: #908caa;
+  --code-block-keyword: #31748f;
+  --code-block-function: #ebbcba;
+  --code-block-class: #9ccfd8;
+  --code-block-string: #f6c177;
+  --code-block-number: #eb6f92;
+  --code-block-operator: #908caa;
+  --code-block-variable: #e0def4;
+  --code-block-property: #c4a7e7;
+  --code-block-regex: #eb6f92;
+}
+
+html[data-alto-code-theme='solarized'][data-alto-theme='light'] {
+  --code-block-background: #fdf6e3;
+  --code-block-text: #586e75;
+  --code-block-muted: #657b83;
+  --code-block-comment: #93a1a1;
+  --code-block-punctuation: #657b83;
+  --code-block-keyword: #859900;
+  --code-block-function: #268bd2;
+  --code-block-class: #b58900;
+  --code-block-string: #2aa198;
+  --code-block-number: #d33682;
+  --code-block-operator: #859900;
+  --code-block-variable: #586e75;
+  --code-block-property: #268bd2;
+  --code-block-regex: #cb4b16;
+}
+
+html[data-alto-code-theme='solarized'][data-alto-theme='dark'] {
+  --code-block-background: #002b36;
+  --code-block-text: #93a1a1;
+  --code-block-muted: #839496;
+  --code-block-comment: #586e75;
+  --code-block-punctuation: #839496;
+  --code-block-keyword: #859900;
+  --code-block-function: #268bd2;
+  --code-block-class: #b58900;
+  --code-block-string: #2aa198;
+  --code-block-number: #d33682;
+  --code-block-operator: #859900;
+  --code-block-variable: #93a1a1;
+  --code-block-property: #268bd2;
+  --code-block-regex: #cb4b16;
+}
+
+html[data-alto-code-theme='gruvbox'][data-alto-theme='light'] {
+  --code-block-background: #fbf1c7;
+  --code-block-text: #3c3836;
+  --code-block-muted: #665c54;
+  --code-block-comment: #928374;
+  --code-block-punctuation: #504945;
+  --code-block-keyword: #9d0006;
+  --code-block-function: #427b58;
+  --code-block-class: #b57614;
+  --code-block-string: #79740e;
+  --code-block-number: #8f3f71;
+  --code-block-operator: #af3a03;
+  --code-block-variable: #076678;
+  --code-block-property: #076678;
+  --code-block-regex: #af3a03;
+}
+
+html[data-alto-code-theme='gruvbox'][data-alto-theme='dark'] {
+  --code-block-background: #282828;
+  --code-block-text: #ebdbb2;
+  --code-block-muted: #a89984;
+  --code-block-comment: #928374;
+  --code-block-punctuation: #d5c4a1;
+  --code-block-keyword: #fb4934;
+  --code-block-function: #8ec07c;
+  --code-block-class: #fabd2f;
+  --code-block-string: #b8bb26;
+  --code-block-number: #d3869b;
+  --code-block-operator: #fe8019;
+  --code-block-variable: #83a598;
+  --code-block-property: #83a598;
+  --code-block-regex: #fe8019;
+}
+
+html[data-alto-code-theme='one'][data-alto-theme='light'] {
+  --code-block-background: #fafafa;
+  --code-block-text: #383a42;
+  --code-block-muted: #696c77;
+  --code-block-comment: #a0a1a7;
+  --code-block-punctuation: #383a42;
+  --code-block-keyword: #a626a4;
+  --code-block-function: #4078f2;
+  --code-block-class: #c18401;
+  --code-block-string: #50a14f;
+  --code-block-number: #986801;
+  --code-block-operator: #0184bc;
+  --code-block-variable: #e45649;
+  --code-block-property: #e45649;
+  --code-block-regex: #0184bc;
+}
+
+html[data-alto-code-theme='one'][data-alto-theme='dark'] {
+  --code-block-background: #282c34;
+  --code-block-text: #abb2bf;
+  --code-block-muted: #868d9b;
+  --code-block-comment: #5c6370;
+  --code-block-punctuation: #abb2bf;
+  --code-block-keyword: #c678dd;
+  --code-block-function: #61afef;
+  --code-block-class: #e5c07b;
+  --code-block-string: #98c379;
+  --code-block-number: #d19a66;
+  --code-block-operator: #56b6c2;
+  --code-block-variable: #e06c75;
+  --code-block-property: #e06c75;
+  --code-block-regex: #56b6c2;
+}
+
+html[data-alto-code-theme='dracula'][data-alto-theme='light'] {
+  --code-block-background: #f7f6f2;
+  --code-block-text: #1f1f29;
+  --code-block-muted: #616075;
+  --code-block-comment: #6c664b;
+  --code-block-punctuation: #4a495c;
+  --code-block-keyword: #a3144d;
+  --code-block-function: #14710a;
+  --code-block-class: #036a96;
+  --code-block-string: #846e15;
+  --code-block-number: #644ac9;
+  --code-block-operator: #a3144d;
+  --code-block-variable: #1f1f29;
+  --code-block-property: #a34d14;
+  --code-block-regex: #cb3a2a;
+}
+
+html[data-alto-code-theme='dracula'][data-alto-theme='dark'] {
+  --code-block-background: #282a36;
+  --code-block-text: #f8f8f2;
+  --code-block-muted: #9ba4c4;
+  --code-block-comment: #6272a4;
+  --code-block-punctuation: #f8f8f2;
+  --code-block-keyword: #ff79c6;
+  --code-block-function: #50fa7b;
+  --code-block-class: #8be9fd;
+  --code-block-string: #f1fa8c;
+  --code-block-number: #bd93f9;
+  --code-block-operator: #ff79c6;
+  --code-block-variable: #f8f8f2;
+  --code-block-property: #ffb86c;
+  --code-block-regex: #ff5555;
+}
+
+html[data-alto-code-theme='flexoki'][data-alto-theme='light'] {
+  --code-block-background: #fffcf0;
+  --code-block-text: #100f0f;
+  --code-block-muted: #575653;
+  --code-block-comment: #878580;
+  --code-block-punctuation: #575653;
+  --code-block-keyword: #66800b;
+  --code-block-function: #bc5215;
+  --code-block-class: #ad8301;
+  --code-block-string: #24837b;
+  --code-block-number: #5e409d;
+  --code-block-operator: #a02f6f;
+  --code-block-variable: #205ea6;
+  --code-block-property: #205ea6;
+  --code-block-regex: #af3029;
+}
+
+html[data-alto-code-theme='flexoki'][data-alto-theme='dark'] {
+  --code-block-background: #1c1b1a;
+  --code-block-text: #cecdc3;
+  --code-block-muted: #878580;
+  --code-block-comment: #575653;
+  --code-block-punctuation: #878580;
+  --code-block-keyword: #879a39;
+  --code-block-function: #da702c;
+  --code-block-class: #d0a215;
+  --code-block-string: #3aa99f;
+  --code-block-number: #8b7ec8;
+  --code-block-operator: #ce5d97;
+  --code-block-variable: #4385be;
+  --code-block-property: #4385be;
+  --code-block-regex: #d14d41;
 }
 
 html[data-alto-code-theme='muted'][data-alto-theme='light'] {
