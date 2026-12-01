@@ -40,8 +40,7 @@
       "inlineStyle": 1
     },
     "program/plugins/file-tree.css": {
-      "rawSpacing": 7,
-      "rawGeometry": 1
+      "rawSpacing": 1
     },
     "program/plugins/ghostty-terminal.css": {
       "rawGeometry": 1

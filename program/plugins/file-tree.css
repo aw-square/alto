@@ -11,17 +11,17 @@
 
 .file-tree-search {
   display: flex;
-  flex: 0 0 34px;
+  flex: 0 0 var(--control-compact);
   align-items: center;
-  gap: 6px;
-  margin: 6px 7px 4px;
-  padding: 0 8px;
-  border: 1px solid var(--ui-field-border);
-  border-radius: var(--ui-field-radius);
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-2) var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--ui-divider);
+  border-radius: var(--radius-dense);
   color: var(--ui-text-secondary);
   background: var(--ui-field-fill);
 }
-.file-tree-search:focus-within { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
+.file-tree-search:focus-within { border-color: var(--ui-focus); outline: none; }
 .file-tree-search input {
   min-width: 0;
   flex: 1 1 auto;
@@ -35,31 +35,36 @@
 .file-tree-search input::placeholder { color: var(--ui-text-secondary); }
 
 .file-tree-rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-1) / 2);
   min-height: 0;
   flex: 1 1 auto;
   overflow: auto;
-  padding: 3px 5px 9px;
+  padding: var(--space-1) var(--space-2) var(--space-3);
   scrollbar-width: thin;
 }
 
 .file-tree-row {
   display: flex;
   width: 100%;
-  height: 25px;
+  height: var(--control-compact);
+  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
-  padding: 0 7px 0 calc(7px + var(--file-tree-depth) * 12px);
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 calc(var(--space-2) + var(--file-tree-depth) * var(--space-3));
   overflow: hidden;
   border: 0;
-  border-radius: var(--ui-row-radius);
+  border-radius: var(--radius-dense);
   color: inherit;
   background: transparent;
   font: inherit;
   font-size: var(--ui-size);
   text-align: left;
+  cursor: pointer;
 }
 .file-tree-row:hover { color: var(--ui-text); background: var(--ui-hover); }
-.file-tree-row.is-active { color: var(--ui-text); background: var(--ui-selected); }
+.file-tree-row.is-active { color: var(--ui-text-strong); background: var(--ui-selected); font-weight: var(--weight-medium); }
 .file-tree-row:active { background: var(--ui-pressed); }
 .file-tree-row:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 .file-tree-row > svg:first-child { flex: 0 0 auto; transition: transform 120ms ease; }

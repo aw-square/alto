@@ -416,7 +416,7 @@ describe('client style contract', () => {
     expect(paneTabsCss).toMatch(/\.pane-tab-drag-preview\s*{[^}]*background: color-mix\(in srgb, var\(--panel\) 88%, transparent\);[^}]*backdrop-filter: blur\(16px\)/s)
     expect(markdownLink).toContain('clientStyles.floatingPanel')
     expect(diffViewerCss).toMatch(/\.diff-viewer-body > \.file-tree\s*{[^}]*background: var\(--ui-surface-inset\);/s)
-    expect(diffViewerClient).toMatch(/\[data-diffs-header\]\[data-sticky\]\s*{[^}]*background-color: color-mix\(in srgb, var\(--diffs-bg\) 88%, transparent\);[^}]*backdrop-filter: blur\(14px\)/s)
+    expect(diffViewerClient).toMatch(/\[data-diffs-header\]\[data-sticky\]\s*{[^}]*background-color: var\(--diffs-bg\);[^}]*border-bottom:/s)
   })
 
   it('uses one shared toolbar treatment across pane types', async () => {
