@@ -99,8 +99,8 @@
   --warning: var(--yellow);
   --shadow-soft: 0 1px 2px rgba(18, 22, 34, 0.06), 0 4px 12px rgba(18, 22, 34, 0.06);
   --shadow-panel: 0 2px 4px rgba(18, 22, 34, 0.06), 0 10px 28px rgba(18, 22, 34, 0.11);
-  --shadow-popover: 0 0 0 1px rgba(18, 22, 34, 0.04), 0 2px 6px rgba(18, 22, 34, 0.06), 0 12px 32px rgba(18, 22, 34, 0.1);
-  --shadow-modal: 0 0 0 1px rgba(18, 22, 34, 0.05), 0 8px 20px rgba(18, 22, 34, 0.09), 0 24px 64px rgba(18, 22, 34, 0.18);
+  --shadow-popover: 0 2px 6px rgba(18, 22, 34, 0.06), 0 12px 32px rgba(18, 22, 34, 0.1);
+  --shadow-modal: 0 8px 20px rgba(18, 22, 34, 0.09), 0 24px 64px rgba(18, 22, 34, 0.18);
   --shadow-chat: 0 0 0 1px rgba(18, 22, 34, 0.055), 0 2px 6px rgba(18, 22, 34, 0.045), 0 12px 32px rgba(18, 22, 34, 0.075);
   --shadow-control-subtle: light-dark(0 1px 2px rgba(18, 22, 34, 0.05), 0 1px 2px rgba(0, 0, 0, 0.24));
   --shadow-segment-active: light-dark(

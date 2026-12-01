@@ -1,4 +1,6 @@
 .steer-queue {
+  position: relative;
+  z-index: 4;
   width: auto;
   max-height: min(188px, 28dvh);
   flex: 0 0 auto;
