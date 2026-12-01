@@ -14,10 +14,10 @@
 
 :is(.alto-button, .button) {
   color: var(--alto-button-color, var(--ui-text));
-  border-color: var(--alto-button-border, transparent);
+  border-color: var(--alto-button-border, var(--ui-control-border));
   border-radius: var(--alto-button-radius, var(--ui-control-radius));
   background: var(--alto-button-background, var(--ui-control-fill));
-  box-shadow: var(--alto-button-shadow, none);
+  box-shadow: var(--alto-button-shadow, var(--shadow-control-subtle));
   font-family: var(--ui-font);
   font-size: var(--alto-button-font-size, var(--ui-size));
   font-weight: var(--alto-button-font-weight, var(--ui-weight));
@@ -26,13 +26,14 @@
 }
 
 :is(.alto-button, .button):hover:not(:disabled) {
-  border-color: var(--alto-button-border-hover, transparent);
+  border-color: var(--alto-button-border-hover, var(--ui-control-border-hover));
   background: var(--alto-button-background-hover, var(--ui-hover));
-  box-shadow: var(--alto-button-shadow-hover, none);
+  box-shadow: var(--alto-button-shadow-hover, var(--shadow-control-subtle));
 }
 
 :is(.alto-button, .button):active:not(:disabled) {
   background: var(--ui-pressed);
+  box-shadow: none;
   transform: none;
 }
 
@@ -108,20 +109,21 @@
   --composer-action-hover-fill: var(--ui-hover);
 }
 
-/* A quiet accent wash keeps Send distinct without overpowering the editor. */
+/* A crisp solid action anchors the sculpted Send corner petal. */
 .composer .send-button:not(.stop):not(:disabled) {
-  color: var(--ui-action);
+  color: var(--ui-on-action);
   border-color: transparent;
-  background: color-mix(in srgb, var(--ui-action) 12%, transparent);
-  box-shadow: none;
+  background: var(--ui-action);
+  box-shadow: var(--shadow-send-button);
   transition: none;
 }
 .composer .send-button:not(.stop):not(:disabled):hover {
-  background: color-mix(in srgb, var(--ui-action) 18%, transparent);
+  background: var(--ui-action-hover);
   filter: none;
 }
 .composer .send-button:not(.stop):not(:disabled):active {
-  background: color-mix(in srgb, var(--ui-action) 24%, transparent);
+  background: var(--ui-action-pressed);
+  box-shadow: none;
 }
 
 .composer :is(.composer-attach, button.composer-workspace-trigger, .composer-permission-trigger, .composer-model-trigger) {
@@ -166,7 +168,8 @@
 .alto-toolbar-modes > button:first-child.is-active,
 .alto-toolbar-modes > button.is-active:hover:not(:disabled) {
   color: var(--ui-text-strong);
-  background: var(--ui-selected);
+  background: var(--ui-segment-active);
+  box-shadow: var(--shadow-segment-active);
 }
 
 .alto-toolbar-modes > button:active:not(:disabled),

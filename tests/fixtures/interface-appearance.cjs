@@ -127,7 +127,7 @@ async function check() {
       window.accentRoles=()=>{
         const canvas=document.createElement('canvas'),context=canvas.getContext('2d');canvas.width=canvas.height=1;
         const rgba=color=>{context.clearRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);const result=[...context.getImageData(0,0,1,1).data];result[3]/=255;return result};
-        return [['.send-button','color','--ui-action'],['.send-button','backgroundColor','color-mix(in srgb, var(--ui-action) 12%, transparent)'],['#accent-body-portal a','color','--markdown-link-ink'],['#accent-body-portal button','color','--ui-on-action'],['#accent-body-portal button','backgroundColor','--ui-action']].map(([selector,property,token])=>{const element=document.querySelector(selector),probe=document.createElement('i');probe.hidden=true;probe.style.color=token.startsWith('--')?'var('+token+')':token;element.append(probe);const result={selector,property,token,actual:rgba(getComputedStyle(element)[property]),expected:rgba(getComputedStyle(probe).color)};probe.remove();return result});
+        return [['.send-button','color','--ui-on-action'],['.send-button','backgroundColor','--ui-action'],['#accent-body-portal a','color','--markdown-link-ink'],['#accent-body-portal button','color','--ui-on-action'],['#accent-body-portal button','backgroundColor','--ui-action']].map(([selector,property,token])=>{const element=document.querySelector(selector),probe=document.createElement('i');probe.hidden=true;probe.style.color=token.startsWith('--')?'var('+token+')':token;element.append(probe);const result={selector,property,token,actual:rgba(getComputedStyle(element)[property]),expected:rgba(getComputedStyle(probe).color)};probe.remove();return result});
       };
       window.samples=selectors=>{
         const canvas=document.createElement('canvas'),context=canvas.getContext('2d');canvas.width=canvas.height=1;
@@ -283,12 +283,12 @@ async function check() {
         assert.equal(await run(`document.querySelector('#accent-body-portal').parentElement===document.body`), true)
         const measured = await sample([...accentSelectors, '#accent-body-portal a', '#accent-body-portal button'])
         assert.ok(measured['#accent-body-portal a'].contrast >= 4.5, context + 'Markdown links retain readable contrast: ' + JSON.stringify(measured['#accent-body-portal a']))
-        for (const [name, color] of Object.entries({ link: measured['#accent-body-portal a'].color, material: values.material, chrome: values.chrome, focus: values.focus, selection: values.selection, send: measured['.send-button'].color })) {
+        for (const [name, color] of Object.entries({ link: measured['#accent-body-portal a'].color, material: values.material, chrome: values.chrome, focus: values.focus, selection: values.selection, send: measured['.send-button'].fill })) {
           assert.ok(color[channel] > Math.max(...color.slice(0, 3).filter((_value, index) => index !== channel)), context + name + ' follows the selected hue: ' + JSON.stringify(color))
         }
         assert.ok(values.focusApplied, context + 'the real focused Composer paints its themed outline')
-        assert.ok(measured['.send-button'].fill[3] > 0 && measured['.send-button'].fill[3] < .5, context + 'Send retains its soft translucent treatment')
-        assert.ok(measured['.send-button'].contrast >= 3, context + 'Send glyph remains legible: ' + JSON.stringify(measured['.send-button']))
+        assert.equal(measured['.send-button'].fill[3], 1, context + 'Send uses a solid action fill')
+        assert.ok(measured['.send-button'].contrast >= 4.5, context + 'Send glyph remains legible: ' + JSON.stringify(measured['.send-button']))
         for (const color of values.native) assert.deepEqual(color, measured['#accent-body-portal button'].fill, context + 'native controls inherit the action accent')
         assert.ok(values.native.length >= 3, 'Native checkbox and actual Settings palette controls are sampled')
         assert.ok(values.selection[3] > 0 && values.selection[3] < 1, context + 'text selection keeps a translucent accent')

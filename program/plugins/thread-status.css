@@ -40,16 +40,16 @@
 /* Waiting and failed chats use the shared warning and danger colors so they
    remain distinct from the accent-colored completion dot. */
 .thread-status-indicator.blocked {
-  color: var(--warning, #b48a43);
+  color: var(--warning);
 }
 
 .thread-status-indicator.failed {
-  color: var(--danger, #c8616c);
+  color: var(--danger);
 }
 
 /* Collapsed tab groups color each count like its icon. */
-.workspace-tab-group-status-item[data-status='blocked'] { color: var(--warning, #b48a43); }
-.workspace-tab-group-status-item[data-status='failed'] { color: var(--danger, #c8616c); }
+.workspace-tab-group-status-item[data-status='blocked'] { color: var(--warning); }
+.workspace-tab-group-status-item[data-status='failed'] { color: var(--danger); }
 
 @keyframes thread-status-spin { to { transform: rotate(360deg); } }
 

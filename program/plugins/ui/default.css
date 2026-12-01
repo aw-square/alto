@@ -1023,8 +1023,8 @@ button { color: inherit; }
   margin-bottom: 30px;
   padding-bottom: 14px;
   border-color: transparent;
-  border-radius: 18px;
-  background: #ebecef;
+  border-radius: var(--radius-dialog);
+  background: var(--panel-soft);
   box-shadow: none;
 }
 
@@ -1071,7 +1071,7 @@ button { color: inherit; }
 
 .activity-message-timestamp {
   color: var(--dim);
-  font-size: 9.5px;
+  font-size: var(--type-supporting);
   line-height: 1;
   white-space: nowrap;
 }
@@ -1165,7 +1165,7 @@ pre.activity-content {
 .activity-user .activity-content { font-size: var(--type-reading); }
 .activity-agent .activity-content { color: var(--text); }
 .activity-user .activity-content {
-  letter-spacing: -0.012em;
+  letter-spacing: normal;
 }
 .activity-agent > .activity-content,
 .activity-user > .activity-content { margin-top: 0; }
@@ -1236,7 +1236,7 @@ pre.activity-content {
   gap: 4px;
   margin: -2px 0 20px;
   padding: 0 0 10px;
-  color: #969bad;
+  color: var(--muted);
   border-bottom: 1px solid var(--border-soft);
   font-size: var(--type-meta);
   line-height: 1;
@@ -1251,7 +1251,7 @@ pre.activity-content {
   gap: 4px;
   margin: 1px 0 20px;
   padding: 0 0 11px;
-  color: #9398aa;
+  color: var(--muted);
   border: 0;
   border-bottom: 1px solid var(--border-soft);
   background: transparent;
@@ -1266,7 +1266,7 @@ pre.activity-content {
 .activity-turn-summary svg.rotated { transform: rotate(90deg); }
 .activity-turn-label { display: inline-flex; align-items: center; gap: 6px; }
 .activity-turn-summary-static { cursor: default; }
-.activity-turn-summary-static:hover { color: #9398aa; }
+.activity-turn-summary-static:hover { color: var(--muted); }
 .activity-turn-work {
   display: flex;
   flex-direction: column;
@@ -1320,20 +1320,20 @@ pre.activity-content {
 .activity-turn-work .activity-reasoning {
   margin-right: 0;
   margin-left: 0;
-  color: #969bad;
+  color: var(--muted);
 }
 
 :is(.activity-turn-work, .activity-turn-final) .activity-agent .activity-markdown {
   color: var(--text);
   font-size: var(--type-reading);
-  font-weight: var(--weight-reading, 430);
-  line-height: var(--line-reading, 1.55);
+  font-weight: var(--weight-reading, var(--weight-regular));
+  line-height: var(--line-reading, 1.58);
 }
 
 .activity-turn-work .activity-reasoning .activity-markdown {
-  color: #969bad;
-  font-size: 13.5px;
-  line-height: 1.55;
+  color: var(--muted);
+  font-size: var(--type-reading);
+  line-height: var(--line-reading, 1.58);
 }
 
 @keyframes activity-shimmer-sweep {
@@ -1413,8 +1413,8 @@ pre.activity-content {
 .activity-turn-work .activity-status { margin-left: 0; }
 .activity-turn-work .activity-card header { gap: 7px; }
 .activity-turn-work .activity-icon,
-.activity-turn-work .activity-title { color: #969bad; }
-.activity-turn-work .activity-title { font-size: 12.5px; font-weight: 400; }
+.activity-turn-work .activity-title { color: var(--muted); }
+.activity-turn-work .activity-title { font-size: var(--type-label); font-weight: var(--weight-regular); }
 
 .activity-tool-group {
   margin: 0;
@@ -1427,10 +1427,10 @@ pre.activity-content {
   align-items: center;
   gap: 7px;
   padding: 2px 0;
-  color: #969bad;
+  color: var(--muted);
   border: 0;
   background: transparent;
-  font: 400 12.5px/1.4 var(--sans);
+  font: var(--weight-regular) var(--type-label)/1.4 var(--sans);
   text-align: left;
   cursor: pointer;
 }
@@ -1472,9 +1472,9 @@ pre.activity-content {
   overflow: auto;
   margin: 5px 0 8px 22px;
   padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(232, 234, 240, 0.55);
-  font-size: 10.5px;
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--panel-soft) 72%, transparent);
+  font-size: var(--type-supporting);
 }
 
 .activity-history-window {
@@ -2045,10 +2045,6 @@ details pre {
   --composer-elevation: 0 3px 6px var(--composer-shadow-tint), 0 10px 24px var(--composer-shadow-tint);
   --composer-resting-shadow: 0 0 0 1px var(--composer-outline), var(--composer-elevation);
   --composer-editing-shadow: 0 0 0 1.5px var(--composer-focus-outline), var(--composer-elevation);
-  --type-composer: 15px;
-  -webkit-font-smoothing: auto;
-  font-feature-settings: normal;
-  text-rendering: auto;
   --composer-action-size: 48px;
   --composer-action-inset: 10px;
   --composer-controls-height: 30px;
@@ -3651,8 +3647,8 @@ samp,
 
 .activity-user {
   border-color: transparent;
-  border-radius: 18px;
-  background: #ebecef;
+  border-radius: var(--radius-dialog);
+  background: var(--panel-soft);
   box-shadow: none;
 }
 

@@ -21,26 +21,29 @@
   --ui-size: var(--type-label);
   --ui-weight: var(--weight-medium);
   --ui-line: var(--line-control);
-  --weight-reading: 430;
-  --line-reading: 1.55;
+  --weight-reading: var(--weight-regular);
+  --line-reading: 1.58;
   --ui-text: var(--text);
   --ui-text-strong: var(--text-strong);
-  --ui-text-secondary: color-mix(in srgb, var(--text) 80%, var(--muted));
+  --ui-text-secondary: color-mix(in srgb, var(--text) 72%, var(--muted));
   --ui-surface: var(--panel-solid);
   --ui-surface-inset: var(--canvas);
   --ui-border: var(--border);
   --ui-divider: var(--border-soft);
-  --ui-control-fill: color-mix(in srgb, currentColor 6%, transparent);
-  --ui-hover: color-mix(in srgb, currentColor 9%, transparent);
-  --ui-pressed: color-mix(in srgb, currentColor 14%, transparent);
-  --ui-selected: color-mix(in srgb, currentColor 12%, transparent);
+  --ui-control-fill: color-mix(in srgb, currentColor 5%, transparent);
+  --ui-control-border: color-mix(in srgb, var(--ui-border) 78%, transparent);
+  --ui-control-border-hover: color-mix(in srgb, var(--border-strong) 85%, transparent);
+  --ui-hover: color-mix(in srgb, currentColor 8%, transparent);
+  --ui-pressed: color-mix(in srgb, currentColor 13%, transparent);
+  --ui-selected: color-mix(in srgb, currentColor 11%, transparent);
+  --ui-segment-active: light-dark(var(--ui-surface), color-mix(in srgb, white 11%, var(--ui-surface)));
+  --ui-segment-border: light-dark(color-mix(in srgb, var(--ui-border) 75%, transparent), color-mix(in srgb, white 10%, transparent));
   --ui-control-radius: var(--radius-pill);
   --ui-row-radius: var(--radius-row);
   --ui-field-radius: var(--radius-row);
-  --ui-field-fill: color-mix(in srgb, var(--text) 4%, transparent);
+  --ui-field-fill: color-mix(in srgb, var(--text) 3.5%, transparent);
   --ui-field-border: var(--border);
-  /* A 12px inset fits a 12px inner curve inside a 24px panel. Keep
-     compact targets, two-line choices, and dialog gutters as distinct roles. */
+  /* Consistent concentric spacing across popovers, choice rows, and dialogs. */
   --ui-panel-inset: var(--space-3);
   --ui-dialog-inset: calc(2 * var(--space-3));
   --ui-row-min-height: var(--control-default);
@@ -57,7 +60,7 @@
   --ui-panel-shadow: var(--shadow-popover);
   --ui-dialog-radius: var(--radius-dialog);
   --ui-dialog-shadow: var(--shadow-modal);
-  --ui-scrim: color-mix(in srgb, var(--bg) 24%, transparent);
+  --ui-scrim: light-dark(color-mix(in srgb, var(--text-strong) 14%, transparent), color-mix(in srgb, black 42%, transparent));
   --ui-action: light-dark(
     oklch(from var(--accent) clamp(0.35, l, 0.52) c h),
     oklch(from var(--accent) clamp(0.72, l, 0.84) c h));

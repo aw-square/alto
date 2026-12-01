@@ -39,8 +39,11 @@ html[data-alto-theme='dark'] {
   --green: #74b995;
   --red: #df7b85;
   --yellow: #c7a261;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.16), 0 8px 24px rgba(0, 0, 0, 0.13);
-  --shadow-panel: 0 2px 5px rgba(0, 0, 0, 0.18), 0 18px 45px rgba(0, 0, 0, 0.2);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-panel: 0 2px 6px rgba(0, 0, 0, 0.26), 0 16px 40px rgba(0, 0, 0, 0.3);
+  --shadow-popover: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 12px rgba(0, 0, 0, 0.3), 0 16px 36px rgba(0, 0, 0, 0.34);
+  --shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.38), 0 28px 68px rgba(0, 0, 0, 0.5);
+  --shadow-chat: 0 0 0 1px rgba(255, 255, 255, 0.055), 0 3px 10px rgba(0, 0, 0, 0.24), 0 14px 34px rgba(0, 0, 0, 0.32);
   --header-cluster: rgba(36, 39, 48, 0.84);
   --header-cluster-border: rgba(255, 255, 255, 0.07);
   --header-cluster-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), 0 7px 20px rgba(0, 0, 0, 0.14);
@@ -150,8 +153,8 @@ html[data-alto-theme='dark'] .browser-workspace-unavailable {
 }
 .theme-mode-picker button.active {
   color: var(--ui-text-strong);
-  background: var(--ui-selected);
-  box-shadow: none;
+  background: var(--ui-segment-active);
+  box-shadow: var(--shadow-segment-active);
 }
 
 .theme-accent-control {
@@ -313,15 +316,15 @@ html[data-alto-theme='dark'] .browser-workspace-unavailable {
    Alto's existing surface tokens so feature plugins inherit the selection. */
 html[data-alto-chrome-theme='alto'][data-alto-theme='light'],
 html[data-alto-chrome-theme='black'][data-alto-theme='light'] {
-  --alto-chrome-bg: #eef0f3;
-  --alto-chrome-canvas: #f2f3f6;
-  --alto-chrome-panel: #f8f9fb;
-  --alto-chrome-raised: #f6f7f9;
-  --alto-chrome-soft: #e9ebef;
-  --alto-chrome-text: #4d5368;
-  --alto-chrome-strong: #353a4e;
-  --alto-chrome-muted: #898fa1;
-  --alto-chrome-dim: #a2a7b4;
+  --alto-chrome-bg: #edeff3;
+  --alto-chrome-canvas: #f7f8fa;
+  --alto-chrome-panel: #ffffff;
+  --alto-chrome-raised: #fafbfd;
+  --alto-chrome-soft: #eceef3;
+  --alto-chrome-text: #252a38;
+  --alto-chrome-strong: #121622;
+  --alto-chrome-muted: #666e83;
+  --alto-chrome-dim: #8a91a4;
 }
 
 html[data-alto-chrome-theme='alto'][data-alto-theme='dark'],

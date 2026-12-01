@@ -426,7 +426,7 @@ async function check() {
       for (const [name, minimum] of [['title', 4.5], ['action', 3], ['legacy', 3], ['close', 3]]) {
         const sample = header[name]
         if (!sample) continue
-        const expected = header.chrome ? measured.normal.color : header[name === 'title' ? 'expectedTitle' : name === 'legacy' ? 'expectedLegacy' : 'expectedAction']
+        const expected = header.chrome ? (name === 'title' ? measured.selected.color : measured.tool.color) : header[name === 'title' ? 'expectedTitle' : name === 'legacy' ? 'expectedLegacy' : 'expectedAction']
         assert.deepEqual(sample.color, expected, label + ': ' + name + ' follows its chrome or content ink')
         if (header.chrome && sample.rect.height) assert.ok(sample.ratio >= minimum, label + ': readable header ' + name + ' ' + sample.ratio)
       }
@@ -439,7 +439,7 @@ async function check() {
     const hoverFill=(await readTabsContrast(theme,'vertical')).tool.fill
     const read = async () => {
       const measured = await readTabsContrast(theme, 'vertical')
-      return { ink: measured.normal.color, header: measured.headers.find(header => header.legacy) }
+      return { ink: measured.selected.color, header: measured.headers.find(header => header.legacy) }
     }
     for (const [name, className] of [['legacy', 'fixture-legacy-header'], ['close', 'fixture-local-close']]) {
       const { header } = await read(), rect = header[name].rect
@@ -1075,7 +1075,7 @@ async function check() {
       const roles = await run(`(() => {
         const canvas=document.createElement('canvas'),context=canvas.getContext('2d');canvas.width=canvas.height=1;
         const rgba=color=>{context.clearRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);return [...context.getImageData(0,0,1,1).data]};
-        return [['.composer','backgroundColor',matchMedia('(prefers-reduced-transparency: reduce)').matches?'--ui-composer-glass-tone':'--ui-composer-glass-fill'],['.send-button','color','--ui-action'],['.send-button','backgroundColor','color-mix(in srgb, var(--ui-action) 12%, transparent)']].map(([selector,property,token])=>{const element=document.querySelector(selector),probe=document.createElement('i');probe.hidden=true;probe.style.color=token.startsWith('--')?'var('+token+')':token;element.append(probe);const result={selector,token,actual:rgba(getComputedStyle(element)[property]),expected:rgba(getComputedStyle(probe).color)};probe.remove();return result});
+        return [['.composer','backgroundColor',matchMedia('(prefers-reduced-transparency: reduce)').matches?'--ui-composer-glass-tone':'--ui-composer-glass-fill'],['.send-button','color','--ui-on-action'],['.send-button','backgroundColor','--ui-action']].map(([selector,property,token])=>{const element=document.querySelector(selector),probe=document.createElement('i');probe.hidden=true;probe.style.color=token.startsWith('--')?'var('+token+')':token;element.append(probe);const result={selector,token,actual:rgba(getComputedStyle(element)[property]),expected:rgba(getComputedStyle(probe).color)};probe.remove();return result});
       })()`)
       for (const role of roles) assert.deepEqual(role.actual, role.expected, label + ': ' + role.selector + ' consumes ' + role.token)
       assert.notDeepEqual(current.find(item=>item.selector==='.send-button').paint.slice(0,2), baseline.find(item=>item.selector==='.send-button').paint.slice(0,2), label + ': Solid derives control colors from the background')
@@ -1083,9 +1083,13 @@ async function check() {
     }
     const assertOuterInk = async (theme, orientation, color, label) => {
       const measured = await readTabsContrast(theme, orientation)
+      const alphaByRole = { selected: 1, normal: 0.8, group: 0.8, tool: 0.7, icon: 0.7 }
       for (const name of ['normal', 'selected', 'group', 'tool', 'icon']) {
         if (!measured[name]) continue
-        assert.deepEqual(measured[name].color, color, label + ': ' + name + ' follows the outer text color')
+        for (let channel = 0; channel < 3; channel++) {
+          assert.ok(Math.abs(measured[name].color[channel] - color[channel]) <= 1, label + ': ' + name + ' follows the outer text hue ' + JSON.stringify({ actual: measured[name].color, expected: color }))
+        }
+        assert.ok(Math.abs(measured[name].color[3] - alphaByRole[name]) <= 0.02, label + ': ' + name + ' preserves tonal hierarchy ' + JSON.stringify(measured[name].color))
         assert.ok(measured[name].ratio >= (name === 'icon' ? 3 : 4.5), label + ': readable ' + name)
       }
       for (const header of measured.headers) {

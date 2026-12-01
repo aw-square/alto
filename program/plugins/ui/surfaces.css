@@ -173,7 +173,11 @@
 }
 
 .alto-segment:where(:hover:not(:disabled)) { background: var(--ui-hover); }
-.alto-segment:where([aria-pressed='true'], [aria-selected='true'], .active, .is-selected) { color: var(--ui-text-strong); background: var(--ui-selected); }
+.alto-segment:where([aria-pressed='true'], [aria-selected='true'], .active, .is-selected) {
+  color: var(--ui-text-strong);
+  background: var(--ui-segment-active);
+  box-shadow: var(--shadow-segment-active);
+}
 .alto-segment:where(:active:not(:disabled)) { background: var(--ui-pressed); }
 .alto-segment:where(:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: -2px; }
 .alto-segment:where(:disabled) { opacity: 0.48; cursor: not-allowed; }

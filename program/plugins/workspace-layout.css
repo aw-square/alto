@@ -144,7 +144,7 @@ html[data-desktop-platform="darwin"] .workspace-tabbar {
   border: 0;
   background: transparent;
   color: var(--muted);
-  cursor: default;
+  cursor: pointer;
 }
 
 .workspace-tab {
