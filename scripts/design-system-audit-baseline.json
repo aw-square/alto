@@ -48,10 +48,7 @@
       "rawGeometry": 1
     },
     "program/plugins/ghostty-terminal.css": {
-      "rawFontSize": 2,
-      "rawSpacing": 2,
-      "rawGeometry": 1,
-      "rawColor": 4
+      "rawGeometry": 1
     },
     "program/plugins/git-pane-status.client.tsx": {
       "inlineStyle": 1
@@ -93,13 +90,9 @@
       "inlineStyle": 1
     },
     "program/plugins/pane-tabs.css": {
-      "rawFontSize": 1,
-      "rawFontWeight": 2,
       "rawRadius": 1,
       "rawSpacing": 11,
-      "rawGeometry": 8,
-      "rawShadow": 1,
-      "negativeTracking": 2
+      "rawGeometry": 8
     },
     "program/plugins/pdf-viewer.css": {
       "rawFontSize": 4,
@@ -121,12 +114,10 @@
       "inlineStyle": 3
     },
     "program/plugins/scrollback.css": {
-      "rawFontSize": 2,
-      "rawFontWeight": 1,
-      "rawRadius": 2,
-      "rawSpacing": 16,
-      "rawGeometry": 14,
-      "rawShadow": 1
+      "rawFontSize": 1,
+      "rawRadius": 1,
+      "rawSpacing": 15,
+      "rawGeometry": 14
     },
     "program/plugins/search.css": {
       "rawGeometry": 3
@@ -155,23 +146,20 @@
       "rawGeometry": 6
     },
     "program/plugins/turn-progress.css": {
-      "rawFontSize": 3,
-      "rawFontWeight": 1,
-      "rawRadius": 1,
-      "rawSpacing": 10,
-      "rawGeometry": 10,
-      "rawShadow": 2
+      "rawFontSize": 2,
+      "rawSpacing": 9,
+      "rawGeometry": 10
     },
     "program/plugins/ui/composer.tsx": {
       "inlineStyle": 1
     },
     "program/plugins/ui/default.css": {
-      "rawFontSize": 56,
+      "rawFontSize": 54,
       "rawFontWeight": 27,
-      "rawRadius": 43,
+      "rawRadius": 40,
       "rawSpacing": 262,
       "rawGeometry": 133,
-      "rawColor": 55,
+      "rawColor": 49,
       "rawShadow": 15,
       "negativeTracking": 7
     },
@@ -189,13 +177,13 @@
       "inlineStyle": 1
     },
     "program/plugins/workspace-layout.css": {
-      "rawFontSize": 12,
-      "rawFontWeight": 6,
+      "rawFontSize": 9,
+      "rawFontWeight": 5,
       "rawRadius": 2,
-      "rawSpacing": 44,
-      "rawGeometry": 35,
+      "rawSpacing": 38,
+      "rawGeometry": 34,
       "rawColor": 2,
-      "rawShadow": 10,
+      "rawShadow": 8,
       "negativeTracking": 1
     }
   }

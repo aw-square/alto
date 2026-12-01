@@ -24,7 +24,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-sm, 12px);
   background: transparent;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
   transition: color 0.14s ease, background 0.14s ease;
 }
@@ -44,7 +44,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
   border-radius: var(--radius-sm, 12px);
   background: color-mix(in srgb, var(--panel) 88%, transparent);
-  box-shadow: 0 8px 24px rgba(28, 32, 44, 0.12);
+  box-shadow: var(--ui-panel-shadow);
   -webkit-backdrop-filter: blur(16px) saturate(112%);
   backdrop-filter: blur(16px) saturate(112%);
   pointer-events: none;
@@ -56,9 +56,9 @@
   min-width: 0;
   flex: 1 1 auto;
   overflow: hidden;
-  font-size: 12px;
-  font-weight: 560;
-  letter-spacing: -0.01em;
+  font-size: var(--type-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -88,7 +88,8 @@
 .pane-tab.active {
   color: var(--text-strong);
   border-color: transparent;
-  background: color-mix(in srgb, var(--panel-soft) 68%, transparent);
+  background: var(--workspace-control-selected, color-mix(in srgb, var(--panel-soft) 68%, transparent));
+  box-shadow: var(--shadow-tab-active);
 }
 
 .pane-tab-select {
@@ -111,8 +112,8 @@
   display: block;
   overflow: hidden;
   font-size: var(--type-control);
-  font-weight: 520;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

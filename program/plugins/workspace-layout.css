@@ -262,14 +262,14 @@ html[data-desktop-platform="darwin"] .workspace-tabbar {
   width: min(300px, calc(100% - 24px));
   transform-origin: top right;
   max-height: min(420px, calc(100vh - 90px));
-  padding: 5px;
+  padding: var(--ui-panel-inset);
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--border) 82%, white);
-  border-radius: var(--radius-md, 18px);
-  background: color-mix(in srgb, var(--panel-solid) 96%, transparent);
-  box-shadow: 0 18px 48px rgba(29, 33, 47, 0.14), 0 2px 5px rgba(29, 33, 47, 0.06);
-  -webkit-backdrop-filter: blur(24px) saturate(115%);
-  backdrop-filter: blur(24px) saturate(115%);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-panel-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-panel-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   -webkit-app-region: no-drag;
 }
 
@@ -278,19 +278,20 @@ html[data-desktop-platform="darwin"] .workspace-tabbar {
   min-width: 0;
   display: grid;
   gap: 2px;
-  padding: 7px 9px;
-  color: var(--text);
+  padding: var(--ui-row-block-padding) var(--ui-row-inline-padding);
+  color: var(--ui-text);
   border: 0;
-  border-radius: var(--radius-sm, 12px);
+  border-radius: var(--ui-row-radius);
   background: transparent;
   text-align: left;
+  cursor: pointer;
 }
 
-.workspace-project-picker > button:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.workspace-project-picker > button:hover { background: var(--ui-hover); }
 .workspace-project-picker strong,
 .workspace-project-picker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workspace-project-picker strong { font-size: 12px; font-weight: 540; }
-.workspace-project-picker span { color: var(--muted); font-size: 10.5px; }
+.workspace-project-picker strong { color: var(--ui-text-strong); font-size: var(--ui-size); font-weight: var(--ui-weight); }
+.workspace-project-picker span { color: var(--ui-text-secondary); font-size: var(--type-supporting); }
 
 .workspace-tabbar-tools { flex: 0 0 auto; }
 .workspace-tabbar-tools .shell-control { box-shadow: none; }
@@ -642,34 +643,35 @@ html[data-alto-theme='dark'] .workspace-layout-root {
   left: 0;
   width: min(330px, calc(100vw - 42px));
   max-height: min(440px, calc(100vh - 110px));
-  padding: 5px;
+  padding: var(--ui-panel-inset);
   overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--border) 84%, white);
-  border-radius: var(--radius-md, 18px);
-  background: color-mix(in srgb, var(--panel-solid) 96%, transparent);
-  box-shadow: 0 18px 48px rgba(29, 33, 47, 0.14), 0 2px 5px rgba(29, 33, 47, 0.06);
-  -webkit-backdrop-filter: blur(24px) saturate(115%);
-  backdrop-filter: blur(24px) saturate(115%);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-panel-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-panel-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .workspace-thread-picker button {
   width: 100%;
-  min-height: 34px;
+  min-height: var(--ui-row-min-height);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  color: var(--text);
+  gap: var(--ui-row-gap);
+  padding: var(--ui-row-block-padding) var(--ui-row-inline-padding);
+  color: var(--ui-text);
   border: 0;
-  border-radius: var(--radius-sm, 12px);
+  border-radius: var(--ui-row-radius);
   background: transparent;
   text-align: left;
+  cursor: pointer;
 }
 
-.workspace-thread-picker button:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.workspace-thread-new { font-size: 12.5px; }
-.workspace-thread-new svg { color: var(--accent); }
-.workspace-thread-picker-divider { height: 1px; margin: 4px 5px; background: var(--border-soft); }
+.workspace-thread-picker button:hover { background: var(--ui-hover); }
+.workspace-thread-new { font-size: var(--ui-size); }
+.workspace-thread-new svg { color: var(--ui-action); }
+.workspace-thread-picker-divider { height: 1px; margin: var(--space-1) var(--space-2); background: var(--ui-divider); }
 .workspace-thread-option > span { min-width: 0; display: grid; flex: 1 1 auto; gap: 2px; }
 .workspace-thread-option strong,
 .workspace-thread-option small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

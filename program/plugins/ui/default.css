@@ -289,7 +289,7 @@ html[data-desktop-platform="darwin"] [role="tab"] {
 .history-entry:disabled { opacity: 1; cursor: default; }
 .history-entry > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-entry-meta { display: inline-flex; align-items: center; gap: 5px; }
-.history-entry time { color: var(--dim); font-size: 9px; font-variant-numeric: tabular-nums; }
+.history-entry time { color: var(--dim); font-size: var(--type-supporting); font-variant-numeric: tabular-nums; }
 .history-show-more {
   min-height: 31px;
   padding: 6px 8px;
@@ -880,11 +880,11 @@ button { color: inherit; }
 .connection-banner,
 .inline-error {
   padding: 9px 13px;
-  color: #a84753;
-  border: 1px solid rgba(207, 102, 113, 0.17);
-  border-radius: 9px;
-  background: rgba(255, 241, 243, 0.82);
-  font-size: 12px;
+  color: var(--ui-danger, var(--danger));
+  border: 1px solid color-mix(in srgb, var(--ui-danger, var(--danger)) 24%, transparent);
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--ui-danger, var(--danger)) 10%, var(--ui-surface, var(--panel-solid)));
+  font-size: var(--type-label);
 }
 
 .conversation-feed {
@@ -1481,18 +1481,18 @@ pre.activity-content {
   display: block;
   margin: 0 auto 20px;
   padding: 6px 10px;
-  color: var(--muted);
-  border: 1px solid var(--border-soft);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.5);
-  font: 11px var(--sans);
+  color: var(--ui-text-secondary, var(--muted));
+  border: 1px solid var(--ui-border, var(--border-soft));
+  border-radius: var(--radius-row);
+  background: var(--ui-control-fill, var(--panel-soft));
+  font: var(--type-supporting) var(--sans);
   cursor: pointer;
 }
 
 .activity-history-window:hover {
-  color: var(--text);
+  color: var(--ui-text, var(--text));
   border-color: var(--border);
-  background: rgba(255, 255, 255, 0.76);
+  background: var(--ui-hover, var(--panel-soft));
 }
 
 .activity-markdown > :first-child { margin-top: 0; }
@@ -1999,11 +1999,11 @@ details pre {
   max-height: 250px;
   overflow: auto;
   padding: 10px;
-  color: #5e667e;
-  border: 1px solid var(--border-soft);
-  border-radius: 9px;
-  background: rgba(245, 246, 249, 0.9);
-  font: 10.5px/1.6 var(--mono);
+  color: var(--ui-text, var(--text));
+  border: 1px solid var(--ui-divider, var(--border-soft));
+  border-radius: var(--radius-row);
+  background: var(--ui-surface-inset, var(--panel-soft));
+  font: var(--type-supporting)/1.6 var(--mono);
   white-space: pre-wrap;
 }
 

@@ -72,7 +72,7 @@
   gap: var(--ui-row-gap);
   padding: var(--ui-row-block-padding) var(--ui-row-inline-padding);
   text-align: left;
-  cursor: default;
+  cursor: pointer;
 }
 
 .search-result-copy { min-width: 0; display: grid; gap: calc(var(--ui-control-gap) / 4); }
