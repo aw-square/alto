@@ -1,7 +1,34 @@
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type ResolvedThemeMode = Exclude<ThemeMode, 'system'>
-export type ChromeTheme = 'alto' | 'paper' | 'graphite' | 'ink' | 'black'
-export type CodeTheme = 'alto' | 'github' | 'nord' | 'muted'
+export type ChromeTheme =
+  | 'alto'
+  | 'paper'
+  | 'graphite'
+  | 'ink'
+  | 'black'
+  | 'catppuccin'
+  | 'tokyo-night'
+  | 'rose-pine'
+  | 'solarized'
+  | 'gruvbox'
+  | 'nord'
+  | 'one'
+  | 'github'
+  | 'dracula'
+  | 'flexoki'
+export type CodeTheme =
+  | 'alto'
+  | 'github'
+  | 'nord'
+  | 'muted'
+  | 'catppuccin'
+  | 'tokyo-night'
+  | 'rose-pine'
+  | 'solarized'
+  | 'gruvbox'
+  | 'one'
+  | 'dracula'
+  | 'flexoki'
 export type OuterPaneMaterial = 'glass' | 'solid'
 export type OuterPaneStyle = 'native' | 'matte' | 'tinted'
 export type OuterPaneTexture = 'auto' | 'none' | 'dots' | 'grid' | 'lines'
@@ -47,8 +74,37 @@ export const DEFAULT_THEME: Readonly<ThemePreference> = {
 }
 
 const hexColor = /^#[0-9a-f]{6}$/i
-const chromeThemes = new Set<ChromeTheme>(['alto', 'paper', 'graphite', 'ink', 'black'])
-const codeThemes = new Set<CodeTheme>(['alto', 'github', 'nord', 'muted'])
+const chromeThemes = new Set<ChromeTheme>([
+  'alto',
+  'paper',
+  'graphite',
+  'ink',
+  'black',
+  'catppuccin',
+  'tokyo-night',
+  'rose-pine',
+  'solarized',
+  'gruvbox',
+  'nord',
+  'one',
+  'github',
+  'dracula',
+  'flexoki',
+])
+const codeThemes = new Set<CodeTheme>([
+  'alto',
+  'github',
+  'nord',
+  'muted',
+  'catppuccin',
+  'tokyo-night',
+  'rose-pine',
+  'solarized',
+  'gruvbox',
+  'one',
+  'dracula',
+  'flexoki',
+])
 const outerPaneStyles = new Set<OuterPaneStyle>(['native', 'matte', 'tinted'])
 const outerPaneTextures = new Set<OuterPaneTexture>(['auto', 'none', 'dots', 'grid', 'lines'])
 

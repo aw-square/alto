@@ -3742,11 +3742,11 @@ html[data-alto-theme='dark'] .activity-reasoning,
 html[data-alto-theme='dark'] .activity-command,
 html[data-alto-theme='dark'] .activity-tool,
 html[data-alto-theme='dark'] .composer-inline-code-block {
-  background: rgba(42, 45, 55, 0.78);
+  background: color-mix(in srgb, var(--panel-soft) 82%, transparent);
 }
 
 html[data-alto-theme='dark'] .activity-user {
-  background: #272a33;
+  background: var(--panel-soft);
 }
 
 @container conversation-column (max-width: 360px) {

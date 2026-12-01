@@ -41,10 +41,16 @@ describe('theme preferences', () => {
     expect(normalizeChromeTheme('paper')).toBe('paper')
     expect(normalizeChromeTheme('graphite')).toBe('graphite')
     expect(normalizeChromeTheme('black')).toBe('black')
+    for (const theme of ['catppuccin', 'tokyo-night', 'rose-pine', 'solarized', 'gruvbox', 'nord', 'one', 'github', 'dracula', 'flexoki'] as const) {
+      expect(normalizeChromeTheme(theme)).toBe(theme)
+    }
     expect(normalizeChromeTheme('blue')).toBe('alto')
     expect(normalizeCodeTheme('github')).toBe('github')
     expect(normalizeCodeTheme('nord')).toBe('nord')
-    expect(normalizeCodeTheme('dracula')).toBe('alto')
+    for (const theme of ['catppuccin', 'tokyo-night', 'rose-pine', 'solarized', 'gruvbox', 'one', 'dracula', 'flexoki'] as const) {
+      expect(normalizeCodeTheme(theme)).toBe(theme)
+    }
+    expect(normalizeCodeTheme('unknown-theme')).toBe('alto')
   })
 
   it('keeps stored mode and accent preferences while adding palette defaults', () => {
