@@ -17,7 +17,7 @@
   border-color: var(--alto-button-border, var(--ui-control-border));
   border-radius: var(--alto-button-radius, var(--ui-control-radius));
   background: var(--alto-button-background, var(--ui-control-fill));
-  box-shadow: var(--alto-button-shadow, var(--shadow-control-subtle));
+  box-shadow: var(--alto-button-shadow, none);
   font-family: var(--ui-font);
   font-size: var(--alto-button-font-size, var(--ui-size));
   font-weight: var(--alto-button-font-weight, var(--ui-weight));
@@ -28,7 +28,7 @@
 :is(.alto-button, .button):hover:not(:disabled) {
   border-color: var(--alto-button-border-hover, var(--ui-control-border-hover));
   background: var(--alto-button-background-hover, var(--ui-hover));
-  box-shadow: var(--alto-button-shadow-hover, var(--shadow-control-subtle));
+  box-shadow: var(--alto-button-shadow-hover, none);
 }
 
 :is(.alto-button, .button):active:not(:disabled) {

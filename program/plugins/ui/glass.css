@@ -8,7 +8,7 @@
     color-mix(in srgb, white 65%, transparent),
     color-mix(in srgb, white 8%, transparent));
   --ui-glass-raised: inset 0 1px 0 var(--ui-glass-highlight);
-  --ui-glass-control-edge: inset 0 1px 0 var(--ui-glass-control-highlight);
+  --ui-glass-control-edge: none;
   --ui-glass-control-hover: light-dark(
     color-mix(in srgb, var(--text-strong) 5.5%, transparent),
     color-mix(in srgb, white 7%, transparent));
@@ -29,19 +29,6 @@
 /* Active tabs lift subtly off the translucent chrome with a crisp shadow. */
 :root :is(.workspace-tabbar, .vertical-tab-rail) .workspace-tabs .workspace-tab.is-active:not([data-tab-drop]) {
   box-shadow: var(--shadow-tab-active);
-}
-
-/* Filled buttons use a subtle outward drop shadow instead of a top bezel.
-   Ghost buttons, icon tools, and sidebar controls stay flat on hover. */
-:root :is(.alto-button, .button):not(.ghost, .primary, :disabled, [aria-disabled='true']) {
-  box-shadow: var(--alto-button-shadow, var(--shadow-control-subtle));
-
-  &:where(:hover) { box-shadow: var(--alto-button-shadow-hover, var(--shadow-control-subtle)); }
-  &:where(:active) { box-shadow: none; }
-}
-
-:root :is(.workspace-tabbar, .vertical-tab-rail, .markdown-selection-menu) :is(.alto-button, .button):not(.primary) {
-  box-shadow: none;
 }
 
 /* Lifted active segments keep their subtle elevation across hover states. */
@@ -98,7 +85,7 @@
 
 /* Its existing border supplies the rim; retain the pill's light elevation. */
 :root .turn-progress-pill {
-  box-shadow: var(--ui-glass-control-edge), var(--ui-glass-progress-elevation);
+  box-shadow: var(--ui-glass-progress-elevation);
 }
 
 @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
