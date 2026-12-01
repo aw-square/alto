@@ -200,7 +200,7 @@
   color: var(--ui-text);
   border-color: var(--ui-divider);
   background: var(--ui-surface);
-  box-shadow: none;
+  box-shadow: var(--shadow-control-subtle);
 }
 
 :root :is(.ui-metric, .ui-list-item) {
@@ -218,6 +218,7 @@
 
 :root .activity-markdown .markdown-table-shell {
   border-radius: var(--ui-row-radius);
+  background: var(--ui-surface);
 }
 
 :root :is(.ui-empty, .history-empty) { color: var(--ui-text-secondary); }

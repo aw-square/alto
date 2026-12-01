@@ -95,6 +95,8 @@
 /* Lifted active segments keep their subtle elevation across hover states. */
 :root :is(
   .theme-mode-picker > button.active,
+  .plugin-category-filters > button.is-selected,
+  .pr-dashboard-bucket[aria-pressed='true'],
   .alto-toolbar-modes > button.is-active,
   .alto-segment:is([aria-pressed='true'], [aria-selected='true'], .active, .is-selected)
 ):not(:disabled):not([aria-disabled='true']) {

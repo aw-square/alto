@@ -58,7 +58,7 @@
 .todo-add-item > svg { flex-shrink: 0; }
 .todo-add-item input { flex: 1; min-width: 0; padding: var(--space-2) 0; color: var(--ui-text); background: transparent; border: 0; outline: none; font-size: var(--ui-size); }
 .todo-add-item input::placeholder { color: var(--ui-text-secondary); }
-.todo-add-item:focus-within { border-color: var(--ui-focus); background: var(--ui-field-fill); color: var(--ui-text-strong); outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.todo-add-item:focus-within { border-color: var(--ui-focus); background: var(--ui-field-fill); color: var(--ui-text-strong); outline: none; }
 .todo-add-item:hover:not(:focus-within) { background: var(--ui-hover); }
 .todo-other-projects { padding-top: var(--space-3); margin-top: var(--space-2); border-top: 1px solid var(--ui-divider); }
 .todo-other-toggle { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-button); padding: 0 var(--space-1); margin-bottom: var(--space-1); color: var(--ui-text-secondary); border: 0; border-radius: var(--ui-control-radius); background: transparent; font-size: var(--ui-size); cursor: pointer; }
@@ -83,7 +83,7 @@
 .todo-search { width: 100%; box-sizing: border-box; flex: 0 0 auto; }
 .todo-destinations { min-height: 0; max-height: 40vh; overflow-y: auto; margin: var(--space-3) calc(var(--space-1) * -1); padding: 0 var(--space-1); }
 .todo-destination-project { margin: 0 0 var(--space-2); }
-.todo-destination-project button { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; padding: var(--space-2) var(--space-2); background: transparent; color: var(--ui-text); border: 0; border-radius: var(--ui-row-radius); text-align: left; font: var(--ui-weight) var(--ui-size) / var(--ui-line) var(--ui-font); }
+.todo-destination-project button { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; padding: var(--space-2) var(--space-2); background: transparent; color: var(--ui-text); border: 0; border-radius: var(--ui-row-radius); text-align: left; font: var(--ui-weight) var(--ui-size) / var(--ui-line) var(--ui-font); cursor: pointer; }
 .todo-destination-project button span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-destination-project > button:first-child { font-weight: var(--weight-semibold); }
 .todo-destination-project .todo-destination-item { padding-left: var(--space-5); color: var(--ui-text-secondary); }

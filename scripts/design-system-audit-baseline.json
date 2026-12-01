@@ -22,12 +22,8 @@
     },
     "program/plugins/code-tour.css": {
       "rawFontSize": 5,
-      "rawFontWeight": 2,
-      "rawRadius": 2,
       "rawSpacing": 10,
-      "rawGeometry": 2,
-      "rawShadow": 1,
-      "negativeTracking": 2
+      "rawGeometry": 2
     },
     "program/plugins/diff-viewer.client.tsx": {
       "rawFontSize": 2,
@@ -154,13 +150,13 @@
       "inlineStyle": 1
     },
     "program/plugins/ui/default.css": {
-      "rawFontSize": 54,
-      "rawFontWeight": 27,
-      "rawRadius": 40,
-      "rawSpacing": 262,
-      "rawGeometry": 133,
-      "rawColor": 49,
-      "rawShadow": 15,
+      "rawFontSize": 49,
+      "rawFontWeight": 21,
+      "rawRadius": 31,
+      "rawSpacing": 242,
+      "rawGeometry": 132,
+      "rawColor": 25,
+      "rawShadow": 12,
       "negativeTracking": 7
     },
     "program/plugins/ui/markdown.tsx": {

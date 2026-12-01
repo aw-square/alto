@@ -83,8 +83,8 @@
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--type-reading);
-  font-weight: var(--weight-reading, 430);
-  line-height: var(--line-reading, 1.55);
+  font-weight: var(--weight-reading, var(--weight-regular));
+  line-height: var(--line-reading, var(--line-body));
   word-break: break-word;
 }
 
