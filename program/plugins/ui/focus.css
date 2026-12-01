@@ -66,9 +66,9 @@
   box-shadow: none;
 }
 
-/* The Composer keeps a crisp accent ring; other fields use neutral edges. */
+/* The Composer keeps a crisp single-edge focus ring without a heavy outer halo. */
 :root .composer {
-  --composer-focus-shadow: 0 0 0 1.5px var(--composer-focus-outline), 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  --composer-focus-shadow: 0 0 0 1.5px var(--composer-focus-outline);
 }
 
 @media (forced-colors: active) {

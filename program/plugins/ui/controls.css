@@ -109,40 +109,43 @@
   --composer-action-hover-fill: var(--ui-hover);
 }
 
-/* A crisp solid action anchors the sculpted Send corner petal. */
+/* An airy sculpted corner petal anchors Send without dominating the glass card. */
 .composer .send-button:not(.stop):not(:disabled) {
-  color: var(--ui-on-action);
-  border-color: transparent;
-  background: var(--ui-action);
-  box-shadow: var(--shadow-send-button);
+  color: var(--ui-action);
+  border: 1px solid color-mix(in srgb, var(--ui-action) 20%, transparent);
+  background: color-mix(in srgb, var(--ui-action) 11%, transparent);
+  box-shadow: none;
   transition: none;
 }
 .composer .send-button:not(.stop):not(:disabled):hover {
-  background: var(--ui-action-hover);
+  border-color: color-mix(in srgb, var(--ui-action) 30%, transparent);
+  background: color-mix(in srgb, var(--ui-action) 18%, transparent);
   filter: none;
 }
 .composer .send-button:not(.stop):not(:disabled):active {
-  background: var(--ui-action-pressed);
+  border-color: color-mix(in srgb, var(--ui-action) 36%, transparent);
+  background: color-mix(in srgb, var(--ui-action) 24%, transparent);
   box-shadow: none;
 }
 
 .composer :is(.composer-attach, button.composer-workspace-trigger, .composer-permission-trigger, .composer-model-trigger) {
   --icon-scale: 1;
   --icon-opacity: 1;
-  color: var(--ui-text);
+  color: var(--ui-text-secondary);
   border-radius: var(--ui-control-radius);
   background: transparent;
   font-family: var(--ui-font);
-  font-weight: var(--ui-weight);
+  font-weight: var(--weight-regular);
   transition: none;
 }
 
 .composer :is(.composer-attach, button.composer-workspace-trigger, .composer-permission-trigger, .composer-model-trigger):hover:not(:disabled) {
-  color: var(--ui-text);
+  color: var(--ui-text-strong);
   background: var(--ui-hover);
 }
 
 .composer :is(button.composer-workspace-trigger, .composer-permission-trigger, .composer-model-trigger)[aria-expanded='true']:not(:disabled) {
+  color: var(--ui-text-strong);
   background: var(--ui-selected);
 }
 

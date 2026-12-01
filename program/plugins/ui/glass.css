@@ -155,11 +155,10 @@
   box-shadow: var(--ui-glass-raised), var(--composer-focus-shadow), var(--shadow-chat);
 }
 
-/* White light reads on colored chrome, but disappears on pale content glass.
-   A little of the selected action color keeps that same hover visible here. */
+/* Keep hover fills inside floating glass neutral and crisp. */
 :root :is(.composer, .steer-queue, .turn-progress-pill) {
-  --ui-glass-control-hover: color-mix(in srgb, var(--ui-action) 8%, transparent);
-  --ui-glass-control-pressed: color-mix(in srgb, var(--ui-action) 12%, transparent);
+  --ui-glass-control-hover: var(--ui-hover);
+  --ui-glass-control-pressed: var(--ui-pressed);
 }
 
 /* Controls inside floating glass stay flat and quiet on hover. */
@@ -175,11 +174,7 @@
 }
 
 :root .composer .send-button:not(.stop):not(:disabled) {
-  box-shadow: var(--shadow-send-button);
-
-  &:where(:hover:active) {
-    box-shadow: none;
-  }
+  box-shadow: none;
 }
 
 /* Secondary actions stay transparent until hover. Primary actions and image

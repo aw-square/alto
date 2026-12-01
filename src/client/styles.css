@@ -115,7 +115,7 @@
     0 0 0 1px light-dark(rgba(18, 22, 34, 0.065), rgba(255, 255, 255, 0.065)),
     0 2px 14px light-dark(rgba(18, 22, 34, 0.075), rgba(0, 0, 0, 0.34));
   --shadow-send-button: 0 1px 3px rgba(18, 22, 34, 0.16);
-  --composer-focus-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 34%, transparent), 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  --composer-focus-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 34%, transparent);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
