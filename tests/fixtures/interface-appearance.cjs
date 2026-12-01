@@ -121,7 +121,7 @@ async function check() {
         probe.remove();return result;
       };
       window.outerPreferences=()=>({stored:JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)),restored:new ThemeController().snapshot(),
-        material:document.documentElement.dataset.altoOuterMaterial,background:document.documentElement.dataset.altoOuterBackground,text:document.documentElement.dataset.altoOuterText,
+        material:document.documentElement.dataset.altoOuterMaterial,style:document.documentElement.dataset.altoOuterStyle,background:document.documentElement.dataset.altoOuterBackground,text:document.documentElement.dataset.altoOuterText,
         texture:document.documentElement.dataset.altoOuterTexture,
         backgroundColor:document.documentElement.style.getPropertyValue('--alto-outer-background'),defaultBackground:document.documentElement.style.getPropertyValue('--alto-outer-default-background'),textColor:document.documentElement.style.getPropertyValue('--alto-outer-text')});
       window.accentRoles=()=>{
@@ -314,7 +314,7 @@ async function check() {
       Object.fromEntries(['color', 'fill', 'border', 'outline', 'shadow', 'backdrop', 'radius', 'font', 'size', 'width'].map(property => [property, measured[selector][property]]))]))
     const originalInnerPaint = innerPaint(await sample(innerSelectors))
     const originalTheme = (await run('outerPreferences()')).restored
-    const defaultOuter = { material: 'glass', background: null, text: null, texture: 'auto' }
+    const defaultOuter = { material: 'glass', style: 'native', background: null, text: null, texture: 'auto' }
     const assertOuterStored = async (expected, palette = 'black') => {
       const values = await run('outerPreferences()')
       assert.deepEqual(values.stored.outerPane, expected, 'Actual outer controls persist their preferences')
@@ -353,6 +353,18 @@ async function check() {
     await settleGeometry()
     await assertOuterStored({ ...defaultOuter, material: 'solid' })
     await run(`click('[aria-label="Outer pane surface"] button:first-child')`)
+    await settleGeometry()
+    await assertOuterStored(defaultOuter)
+    await run(`click('[aria-label="Outer pane style"] button:nth-child(2)')`)
+    await settleGeometry()
+    await assertOuterStored({ ...defaultOuter, style: 'matte' })
+    const mattePaint = await run('accentValues()')
+    await run(`click('[aria-label="Outer pane style"] button:nth-child(3)')`)
+    await settleGeometry()
+    await assertOuterStored({ ...defaultOuter, style: 'tinted' })
+    const tintedPaint = await run('accentValues()')
+    assert.ok(mattePaint.material[3] > tintedPaint.material[3], 'Matte sidebar glass stays more opaque than tinted glass')
+    await run(`click('[aria-label="Outer pane style"] button:first-child')`)
     await settleGeometry()
     await assertOuterStored(defaultOuter)
     await run(`click('[aria-label="Outer pane surface"] button:nth-child(2)')`)

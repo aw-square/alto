@@ -3,10 +3,12 @@ export type ResolvedThemeMode = Exclude<ThemeMode, 'system'>
 export type ChromeTheme = 'alto' | 'paper' | 'graphite' | 'ink' | 'black'
 export type CodeTheme = 'alto' | 'github' | 'nord' | 'muted'
 export type OuterPaneMaterial = 'glass' | 'solid'
+export type OuterPaneStyle = 'native' | 'matte' | 'tinted'
 export type OuterPaneTexture = 'auto' | 'none' | 'dots' | 'grid' | 'lines'
 
 export interface OuterPanePreference {
   material: OuterPaneMaterial
+  style: OuterPaneStyle
   background: string | null
   text: string | null
   texture: OuterPaneTexture
@@ -31,6 +33,7 @@ export interface ThemeConfig {
 export const THEME_STORAGE_KEY = 'alto.theme.v1'
 export const DEFAULT_OUTER_PANE: Readonly<OuterPanePreference> = {
   material: 'glass',
+  style: 'native',
   background: null,
   text: null,
   texture: 'auto',
@@ -46,6 +49,7 @@ export const DEFAULT_THEME: Readonly<ThemePreference> = {
 const hexColor = /^#[0-9a-f]{6}$/i
 const chromeThemes = new Set<ChromeTheme>(['alto', 'paper', 'graphite', 'ink', 'black'])
 const codeThemes = new Set<CodeTheme>(['alto', 'github', 'nord', 'muted'])
+const outerPaneStyles = new Set<OuterPaneStyle>(['native', 'matte', 'tinted'])
 const outerPaneTextures = new Set<OuterPaneTexture>(['auto', 'none', 'dots', 'grid', 'lines'])
 
 export function resolveOuterPaneTexture(
@@ -72,6 +76,9 @@ export function parseOuterPanePreference(
     material: candidate.material === 'glass' || candidate.material === 'solid'
       ? candidate.material
       : defaults.material,
+    style: typeof candidate.style === 'string' && outerPaneStyles.has(candidate.style as OuterPaneStyle)
+      ? candidate.style
+      : defaults.style,
     background: optionalColor(candidate.background, defaults.background),
     text: optionalColor(candidate.text, defaults.text),
     texture: typeof candidate.texture === 'string' && outerPaneTextures.has(candidate.texture as OuterPaneTexture)
@@ -122,16 +129,24 @@ export function resolveAccentColor(color: string, surface: string): string {
   return mix(high)
 }
 
-/** The opaque color of the glass tint, shared by both materials. Use the
- * saved accent rather than a derived solid accent so switching cannot drift. */
-export function resolveDefaultOuterPaneBackground(accent: string, mode: ResolvedThemeMode, background: string, canvas: string, panel: string): string {
+/** The opaque color of the outer pane tint, shared by glass and solid modes. Use
+ * the saved accent rather than a derived solid accent so switching cannot drift. */
+export function resolveDefaultOuterPaneBackground(
+  accent: string,
+  mode: ResolvedThemeMode,
+  background: string,
+  canvas: string,
+  panel: string,
+  style: OuterPaneStyle = 'native',
+): string {
   const channel = (color: string, offset: number): number => Number.parseInt(color.slice(offset, offset + 2), 16)
+  const wash = mode === 'dark'
+    ? (style === 'tinted' ? 0.14 : style === 'matte' ? 0.02 : 0.08)
+    : (style === 'tinted' ? 0.18 : style === 'matte' ? 0.02 : 0.06)
   return '#' + [1, 3, 5].map(offset => {
     const neutral = mode === 'dark'
-      ? channel(canvas, offset) * 0.55 + channel(background, offset) * 0.45
-      : channel(panel, offset)
-    // Light glass is 12% accent plus 61.6% panel (73.6% total opacity).
-    const wash = mode === 'dark' ? 0.1 : 0.12 / 0.736
+      ? (style === 'matte' ? channel(background, offset) : channel(canvas, offset) * 0.55 + channel(background, offset) * 0.45)
+      : (style === 'tinted' ? channel(panel, offset) : channel(background, offset))
     return Math.round(channel(accent, offset) * wash + neutral * (1 - wash)).toString(16).padStart(2, '0')
   }).join('')
 }

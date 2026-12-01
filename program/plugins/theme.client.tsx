@@ -32,6 +32,7 @@ import {
   type ChromeTheme,
   type CodeTheme,
   type OuterPanePreference,
+  type OuterPaneStyle,
   type OuterPaneTexture,
   type ResolvedThemeMode,
   type ThemeConfig,
@@ -76,6 +77,12 @@ const codeThemes: ReadonlyArray<Readonly<{
   { id: 'muted', label: 'Muted' },
 ]
 
+const outerPaneStyles: ReadonlyArray<Readonly<{ id: OuterPaneStyle; label: string }>> = [
+  { id: 'native', label: 'Native' },
+  { id: 'matte', label: 'Matte' },
+  { id: 'tinted', label: 'Tinted' },
+]
+
 const outerPaneTextures: ReadonlyArray<Readonly<{ id: OuterPaneTexture; label: string }>> = [
   { id: 'auto', label: 'Automatic' },
   { id: 'none', label: 'None' },
@@ -96,6 +103,7 @@ const accentPresets = [
 
 function sameOuterPane(left: OuterPanePreference, right: OuterPanePreference): boolean {
   return left.material === right.material
+    && left.style === right.style
     && left.background === right.background
     && left.text === right.text
     && left.texture === right.texture
@@ -111,7 +119,7 @@ function outerPaneColors(theme: ThemePreference, resolved: ResolvedThemeMode) {
   const background = paletteColor('--alto-chrome-bg', resolved === 'dark' ? '#181a20' : '#eef0f3')
   const canvas = paletteColor('--alto-chrome-canvas', resolved === 'dark' ? '#1d2027' : '#f2f3f6')
   const panel = paletteColor('--alto-chrome-panel', resolved === 'dark' ? '#262931' : '#f8f9fb')
-  const defaultBackground = resolveDefaultOuterPaneBackground(theme.accent, resolved, background, canvas, panel)
+  const defaultBackground = resolveDefaultOuterPaneBackground(theme.accent, resolved, background, canvas, panel, theme.outerPane.style)
   return { ...resolveOuterPaneColors(theme, defaultBackground), defaultBackground }
 }
 
@@ -155,6 +163,7 @@ export class ThemeController {
       delete root.dataset.altoChromeTheme
       delete root.dataset.altoCodeTheme
       delete root.dataset.altoOuterMaterial
+      delete root.dataset.altoOuterStyle
       delete root.dataset.altoOuterBackground
       delete root.dataset.altoOuterText
       delete root.dataset.altoOuterTexture
@@ -253,6 +262,7 @@ export class ThemeController {
     if (pattern) root.style.setProperty('--alto-outer-pattern-color', pattern)
     else root.style.removeProperty('--alto-outer-pattern-color')
     root.dataset.altoOuterMaterial = outerPane.material
+    root.dataset.altoOuterStyle = outerPane.style
     root.dataset.altoOuterTexture = resolveOuterPaneTexture(outerPane)
     if (background !== null) {
       root.dataset.altoOuterBackground = 'custom'
@@ -456,6 +466,22 @@ function ThemeSettings({ controller }: { controller: ThemeController }): ReactNo
               ))}
             </div>
           </SettingsRow>
+          {theme.outerPane.material === 'glass' && <SettingsRow label="Style" description="Native macOS glass, clean neutral matte, or clearer tinted glass.">
+            <div className="theme-mode-picker theme-outer-style-picker" role="radiogroup" aria-label="Outer pane style">
+              {outerPaneStyles.map((style) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={theme.outerPane.style === style.id}
+                  className={theme.outerPane.style === style.id ? 'active' : ''}
+                  onClick={() => controller.setOuterPane({ style: style.id })}
+                  key={style.id}
+                >
+                  {style.label}
+                </button>
+              ))}
+            </div>
+          </SettingsRow>}
           <SettingsRow label="Texture" description="Automatic keeps glass clear and adds dots to solid surfaces.">
             <span className="theme-palette-control">
               <select
@@ -541,6 +567,10 @@ const themeClient: BrowserPlugin<ThemeConfig> = (ctx, config) => {
       'black',
       'glass',
       'solid',
+      'native',
+      'matte',
+      'tinted',
+      'sidebar',
       'transparency',
       'text',
       'font',

@@ -61,6 +61,7 @@ describe('theme client lifecycle', () => {
         altoChromeTheme: 'alto',
         altoCodeTheme: 'alto',
         altoOuterMaterial: 'glass',
+        altoOuterStyle: 'native',
         altoOuterTexture: 'none',
       })
       expect(properties.get('--alto-theme-accent')).toBe('#7c3aed')
@@ -92,9 +93,9 @@ describe('theme client lifecycle', () => {
       expect(root.dataset.altoOuterMaterial).toBe('glass')
       controller.setOuterPane({ material: 'solid' })
       expect(controller.isDefault()).toBe(false)
-      expect(controller.snapshot().outerPane).toEqual({ material: 'solid', background: null, text: null, texture: 'auto' })
+      expect(controller.snapshot().outerPane).toEqual({ material: 'solid', style: 'native', background: null, text: null, texture: 'auto' })
       expect(root.dataset).toMatchObject({
-        altoChromeTheme: 'black', altoOuterMaterial: 'solid', altoOuterBackground: 'custom', altoOuterText: 'custom', altoOuterTexture: 'dots',
+        altoChromeTheme: 'black', altoOuterMaterial: 'solid', altoOuterStyle: 'native', altoOuterBackground: 'custom', altoOuterText: 'custom', altoOuterTexture: 'dots',
       })
       expect(properties.get('--alto-outer-background')).toBe('#000000')
       expect(properties.get('--alto-outer-text')).toBe('#ffffff')
@@ -114,7 +115,7 @@ describe('theme client lifecycle', () => {
       expect(controller.snapshot().outerPane.background).toBeNull()
       controller.setOuterPane({ background: '#ffffff' })
       controller.setChrome('ink')
-      expect(controller.snapshot().outerPane).toEqual({ material: 'solid', background: null, text: '#cceeff', texture: 'auto' })
+      expect(controller.snapshot().outerPane).toEqual({ material: 'solid', style: 'native', background: null, text: '#cceeff', texture: 'auto' })
       expect(properties.get('--alto-outer-background')).toBe(properties.get('--alto-outer-default-background'))
       expect(properties.get('--alto-outer-text')).toBe('#cceeff')
       controller.setChrome('black')
@@ -126,7 +127,7 @@ describe('theme client lifecycle', () => {
       expect(properties.get('--alto-outer-background')).toBe('#000000')
       expect(properties.get('--alto-outer-text')).toBe('#ffffff')
       controller.setChrome('alto')
-      expect(properties.get('--alto-outer-background')).toBe('#e4daf9')
+      expect(properties.get('--alto-outer-background')).toBe('#e7e5f3')
       expect(properties.get('--alto-outer-text')).toBe('#000000')
       expect(root.dataset.altoOuterBackground).toBe('custom')
       expect(root.dataset.altoOuterText).toBe('custom')
@@ -229,7 +230,7 @@ describe('theme client lifecycle', () => {
       expect(configured.isDefault()).toBe(false)
       configured.reset()
       expect(configured.isDefault()).toBe(true)
-      expect(configured.snapshot().outerPane).toEqual({ material: 'solid', background: '#000000', text: '#eeeeee', texture: 'dots' })
+      expect(configured.snapshot().outerPane).toEqual({ material: 'solid', style: 'native', background: '#000000', text: '#eeeeee', texture: 'dots' })
     } finally {
       if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
       else delete (globalThis as { window?: Window }).window

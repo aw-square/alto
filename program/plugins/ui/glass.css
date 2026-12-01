@@ -10,14 +10,14 @@
   --ui-glass-raised: inset 0 1px 0 var(--ui-glass-highlight);
   --ui-glass-control-edge: inset 0 1px 0 var(--ui-glass-control-highlight);
   --ui-glass-control-hover: light-dark(
-    color-mix(in srgb, var(--panel-solid) 32%, transparent),
+    color-mix(in srgb, var(--text-strong) 5.5%, transparent),
     color-mix(in srgb, white 7%, transparent));
   --ui-glass-control-selected: light-dark(
-    color-mix(in srgb, var(--panel-solid) 70%, transparent),
-    color-mix(in srgb, white 12%, transparent));
+    color-mix(in srgb, var(--panel-solid) 94%, transparent),
+    color-mix(in srgb, white 13%, transparent));
   --ui-glass-control-pressed: light-dark(
-    color-mix(in srgb, var(--panel-solid) 86%, transparent),
-    color-mix(in srgb, white 17%, transparent));
+    color-mix(in srgb, var(--text-strong) 9.5%, transparent),
+    color-mix(in srgb, white 18%, transparent));
   --ui-glass-control-lighting: linear-gradient(180deg,
     color-mix(in srgb, var(--ui-glass-control-highlight) 35%, transparent), transparent 40%);
   --ui-glass-progress-elevation: 0 1px 2px rgba(28, 32, 44, 0.035), 0 8px 24px rgba(28, 32, 44, 0.05);

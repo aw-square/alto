@@ -819,7 +819,7 @@ async function check() {
           const label = theme + ': ' + name + ' ' + orientation
           const glass = await material()
           assertNativeMaterial(glass, label)
-          const materialAlpha = theme === 'dark' ? .95 : .736
+          const materialAlpha = theme === 'dark' ? .78 : .54
           assert.ok(Math.abs(glass.root.alpha - materialAlpha) < .01, label + ': glass uses the theme backing while remaining translucent')
           assert.equal(glass.root.image, 'none', label + ': accent wash adds no gradient')
           if (nativeColor) assert.deepEqual(glass.root.rgba, nativeColor, label + ': both orientations share one tinted material')
@@ -1105,7 +1105,7 @@ async function check() {
         const baseline = await innerAppearance()
         await run("outerTheme.setChrome('black')")
         await finishMotion()
-        assert.deepEqual(await run('outerTheme.snapshot().outerPane'), { material: 'glass', background: null, text: null, texture: 'auto' }, label + ': Black comes from the theme without changing the outer choices')
+        assert.deepEqual(await run('outerTheme.snapshot().outerPane'), { material: 'glass', style: 'native', background: null, text: null, texture: 'auto' }, label + ': Black comes from the theme without changing the outer choices')
         assertNativeMaterial(await material(), label + ': Black retains the chosen glass surface')
         assert.deepEqual(await innerAppearance(), baseline, label + ': Black keeps the original content and Composer palette')
         await run("outerTheme.setOuterPane({material:'solid',texture:'none'})")
@@ -1130,7 +1130,7 @@ async function check() {
         await finishMotion()
         const glass = await material()
         assertNativeMaterial(glass, label + ' custom glass')
-        assert.ok(Math.abs(glass.root.alpha - (theme === 'dark' ? .95 : .736)) < .01, label + ': custom glass keeps the shared theme opacity')
+        assert.ok(Math.abs(glass.root.alpha - (theme === 'dark' ? .78 : .54)) < .01, label + ': custom glass keeps the shared theme opacity')
         assert.deepEqual(await innerAppearance(), baseline, label + ': restoring outer glass leaves the Composer unchanged')
         await run('commandB(true)')
         await finishMotion()
