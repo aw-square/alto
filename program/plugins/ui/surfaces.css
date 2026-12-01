@@ -217,9 +217,48 @@
 }
 
 :root .activity-markdown .markdown-table-shell {
-  border-radius: var(--ui-row-radius);
-  background: var(--ui-surface);
+  margin: var(--space-3) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
+
+:root .activity-markdown .markdown-table-shell table {
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--type-label);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+:root .activity-markdown :is(th, td) {
+  padding: calc(var(--space-2) + var(--space-1) / 2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  vertical-align: top;
+}
+
+:root .activity-markdown :is(th, td)[align='center'] { text-align: center; }
+:root .activity-markdown :is(th, td)[align='right'] { text-align: right; }
+:root .activity-markdown :is(th, td):first-child { padding-left: 0; }
+:root .activity-markdown :is(th, td):last-child { padding-right: 0; }
+:root .activity-markdown td strong { color: var(--text-strong); font-weight: var(--weight-semibold); }
+:root .activity-markdown table > :last-child > tr:last-child > :is(th, td) { border-bottom: 0; }
+
+:root .activity-markdown th {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  color: var(--ui-text-secondary);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+:root .activity-markdown th:not(:last-child) { padding-right: var(--space-4); }
 
 :root :is(.ui-empty, .history-empty) { color: var(--ui-text-secondary); }
 :root .ui-empty {

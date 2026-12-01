@@ -1667,9 +1667,9 @@ pre.activity-content {
   margin: var(--space-3) 0;
   overflow-x: auto;
   overflow-y: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--ui-row-radius);
-  background: var(--ui-surface);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   scrollbar-width: thin;
 }
 .activity-markdown .markdown-table-shell table {
@@ -1677,34 +1677,46 @@ pre.activity-content {
   min-width: 100%;
   margin: 0;
   overflow: visible;
+  color: var(--text);
   border: 0;
   border-collapse: separate;
   border-spacing: 0;
   border-radius: 0;
+  font-family: inherit;
   font-size: var(--type-label);
+  line-height: 1.55;
   font-variant-numeric: tabular-nums;
 }
+:where(.activity-markdown th, .activity-markdown td) { text-align: left; }
 .activity-markdown th,
 .activity-markdown td {
-  padding: var(--space-2) var(--space-3);
+  padding: calc(var(--space-2) + var(--space-1) / 2) var(--space-3);
   border: 0;
-  border-right: 1px solid color-mix(in srgb, var(--border-soft) 55%, transparent);
   border-bottom: 1px solid var(--border-soft);
-  text-align: left;
+  background: transparent;
+  vertical-align: top;
   overflow-wrap: normal;
   word-break: normal;
 }
-.activity-markdown tbody tr:hover td { background: color-mix(in srgb, var(--ui-hover) 55%, transparent); }
-.activity-markdown tr > :last-child { border-right: 0; }
+.activity-markdown :is(th, td)[align='center'] { text-align: center; }
+.activity-markdown :is(th, td)[align='right'] { text-align: right; }
+.activity-markdown :is(th, td):first-child { padding-left: 0; }
+.activity-markdown :is(th, td):last-child { padding-right: 0; }
+.activity-markdown td strong { color: var(--text-strong); font-weight: var(--weight-semibold); }
 .activity-markdown table > :last-child > tr:last-child > * { border-bottom: 0; }
 .activity-markdown th {
   position: relative;
   min-width: 72px;
-  color: var(--text-strong);
-  border-bottom-color: var(--border);
-  background: var(--panel-soft);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+  color: var(--ui-text-secondary);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  font-size: var(--type-supporting);
   font-weight: var(--weight-semibold);
+  line-height: 1.4;
   white-space: nowrap;
+  vertical-align: bottom;
 }
 .activity-markdown th:not(:last-child) { padding-right: var(--space-4); }
 .markdown-table-resize-handle {
