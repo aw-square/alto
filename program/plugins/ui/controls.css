@@ -14,7 +14,7 @@
 
 :is(.alto-button, .button) {
   color: var(--alto-button-color, var(--ui-text));
-  border-color: var(--alto-button-border, var(--ui-control-border));
+  border-color: var(--alto-button-border, transparent);
   border-radius: var(--alto-button-radius, var(--ui-control-radius));
   background: var(--alto-button-background, var(--ui-control-fill));
   box-shadow: var(--alto-button-shadow, none);
@@ -26,7 +26,7 @@
 }
 
 :is(.alto-button, .button):hover:not(:disabled) {
-  border-color: var(--alto-button-border-hover, var(--ui-control-border-hover));
+  border-color: var(--alto-button-border-hover, transparent);
   background: var(--alto-button-background-hover, var(--ui-hover));
   box-shadow: var(--alto-button-shadow-hover, none);
 }
@@ -112,18 +112,16 @@
 /* An airy sculpted corner petal anchors Send without dominating the glass card. */
 .composer .send-button:not(.stop):not(:disabled) {
   color: var(--ui-action);
-  border: 1px solid color-mix(in srgb, var(--ui-action) 20%, transparent);
+  border: 0;
   background: color-mix(in srgb, var(--ui-action) 11%, transparent);
   box-shadow: none;
   transition: none;
 }
 .composer .send-button:not(.stop):not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--ui-action) 30%, transparent);
   background: color-mix(in srgb, var(--ui-action) 18%, transparent);
   filter: none;
 }
 .composer .send-button:not(.stop):not(:disabled):active {
-  border-color: color-mix(in srgb, var(--ui-action) 36%, transparent);
   background: color-mix(in srgb, var(--ui-action) 24%, transparent);
   box-shadow: none;
 }

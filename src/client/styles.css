@@ -103,12 +103,8 @@
   --shadow-modal: 0 8px 20px rgba(18, 22, 34, 0.09), 0 24px 64px rgba(18, 22, 34, 0.18);
   --shadow-chat: 0 0 0 1px rgba(18, 22, 34, 0.055), 0 2px 6px rgba(18, 22, 34, 0.045), 0 12px 32px rgba(18, 22, 34, 0.075);
   --shadow-control-subtle: 0 1px 2px light-dark(rgba(18, 22, 34, 0.05), rgba(0, 0, 0, 0.28));
-  --shadow-segment-active:
-    0 1px 2px light-dark(rgba(18, 22, 34, 0.08), rgba(0, 0, 0, 0.34)),
-    0 0 0 1px light-dark(rgba(18, 22, 34, 0.05), rgba(255, 255, 255, 0.06));
-  --shadow-tab-active:
-    0 0 0 1px light-dark(rgba(18, 22, 34, 0.06), rgba(255, 255, 255, 0.08)),
-    0 1px 3px light-dark(rgba(18, 22, 34, 0.08), rgba(0, 0, 0, 0.28));
+  --shadow-segment-active: 0 1px 2px light-dark(rgba(18, 22, 34, 0.06), rgba(0, 0, 0, 0.24));
+  --shadow-tab-active: 0 1px 2px light-dark(rgba(18, 22, 34, 0.06), rgba(0, 0, 0, 0.22));
   --shadow-workspace-sheet:
     0 0 0 1px light-dark(rgba(18, 22, 34, 0.065), rgba(255, 255, 255, 0.065)),
     0 2px 14px light-dark(rgba(18, 22, 34, 0.075), rgba(0, 0, 0, 0.34));
@@ -355,7 +351,7 @@ button { color: inherit; }
   gap: var(--alto-button-gap, var(--button-gap));
   padding: var(--alto-button-padding, var(--button-padding));
   color: var(--alto-button-color, var(--text));
-  border: 1px solid var(--alto-button-border, var(--border));
+  border: 1px solid var(--alto-button-border, transparent);
   border-radius: var(--alto-button-radius, var(--button-radius));
   background: var(--alto-button-background, var(--button-background));
   box-shadow: var(--alto-button-shadow, var(--button-shadow));
@@ -367,7 +363,7 @@ button { color: inherit; }
 
 :where(.alto-button:hover:not(:disabled)),
 :where(.button:hover:not(:disabled)) {
-  border-color: var(--alto-button-border-hover, var(--border-strong));
+  border-color: var(--alto-button-border-hover, transparent);
   background: var(--alto-button-background-hover, var(--button-background-hover));
   box-shadow: var(--alto-button-shadow-hover, var(--button-shadow-hover));
 }

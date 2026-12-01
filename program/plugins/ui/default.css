@@ -397,36 +397,36 @@ button { color: inherit; }
   gap: var(--alto-button-gap, var(--button-gap, 7px));
   padding: var(--alto-button-padding, var(--button-padding, 7px 12px));
   color: var(--alto-button-color, var(--text));
-  border: 1px solid var(--alto-button-border, var(--border));
-  border-radius: var(--alto-button-radius, var(--button-radius, 8px));
-  background: var(--alto-button-background, var(--button-background, rgba(255, 255, 255, 0.66)));
-  box-shadow: var(--alto-button-shadow, var(--button-shadow, 0 1px 2px rgba(28, 32, 44, 0.03)));
-  font-size: var(--alto-button-font-size, var(--button-font-size, 13px));
-  font-weight: var(--alto-button-font-weight, var(--button-font-weight, 500));
+  border: 1px solid var(--alto-button-border, transparent);
+  border-radius: var(--alto-button-radius, var(--button-radius, var(--radius-pill)));
+  background: var(--alto-button-background, var(--button-background, var(--ui-control-fill)));
+  box-shadow: var(--alto-button-shadow, none);
+  font-size: var(--alto-button-font-size, var(--button-font-size, var(--type-label)));
+  font-weight: var(--alto-button-font-weight, var(--button-font-weight, var(--weight-medium)));
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 :where(.alto-button, .button):hover:not(:disabled) {
-  border-color: var(--alto-button-border-hover, var(--border-strong));
-  background: var(--alto-button-background-hover, var(--button-background-hover, rgba(255, 255, 255, 0.9)));
-  box-shadow: var(--alto-button-shadow-hover, var(--button-shadow-hover, 0 2px 7px rgba(28, 32, 44, 0.07)));
+  border-color: var(--alto-button-border-hover, transparent);
+  background: var(--alto-button-background-hover, var(--button-background-hover, var(--ui-hover)));
+  box-shadow: var(--alto-button-shadow-hover, none);
 }
 
-:where(.alto-button, .button):active:not(:disabled) { transform: translateY(1px); }
+:where(.alto-button, .button):active:not(:disabled) { transform: none; }
 :where(.alto-button, .button):disabled { opacity: 0.48; cursor: not-allowed; }
 
 :where(.alto-button, .button).primary {
   color: var(--accent-text);
-  border-color: var(--accent);
+  border-color: transparent;
   background: var(--accent);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: none;
 }
 
 :where(.alto-button, .button).primary:hover:not(:disabled) {
-  border-color: var(--accent-bright);
+  border-color: transparent;
   background: var(--accent-bright);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: none;
 }
 
 :where(.alto-button, .button).ghost { border-color: transparent; background: transparent; box-shadow: none; }

@@ -66,8 +66,7 @@
     "program/plugins/markdown-viewer.css": {
       "rawFontSize": 3,
       "rawFontWeight": 1,
-      "rawRadius": 1,
-      "rawSpacing": 10,
+      "rawSpacing": 9,
       "rawGeometry": 2,
       "rawShadow": 1
     },
@@ -93,8 +92,7 @@
     "program/plugins/pdf-viewer.css": {
       "rawFontSize": 4,
       "rawFontWeight": 1,
-      "rawRadius": 1,
-      "rawSpacing": 5,
+      "rawSpacing": 4,
       "rawGeometry": 2,
       "rawColor": 4
     },
@@ -155,8 +153,8 @@
       "rawRadius": 31,
       "rawSpacing": 242,
       "rawGeometry": 132,
-      "rawColor": 25,
-      "rawShadow": 12,
+      "rawColor": 23,
+      "rawShadow": 8,
       "negativeTracking": 7
     },
     "program/plugins/ui/markdown.tsx": {

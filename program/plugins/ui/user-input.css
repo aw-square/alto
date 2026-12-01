@@ -38,14 +38,14 @@
   min-width: 0;
   min-height: var(--control-default);
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--ui-control-border);
+  border: 1px solid transparent;
   border-radius: var(--ui-row-radius);
   background: var(--ui-control-fill);
   cursor: pointer;
 }
 
-.input-question-option:hover { background: var(--ui-hover); border-color: var(--ui-control-border-hover); }
-.input-question-option:has(input:checked) { background: var(--ui-selected); border-color: color-mix(in srgb, var(--ui-action) 38%, var(--ui-border)); }
+.input-question-option:hover { background: var(--ui-hover); }
+.input-question-option:has(input:checked) { background: var(--ui-selected); border-color: transparent; }
 .input-question-option:has(input:focus-visible) { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
 .input-question-option:has(input:disabled) { cursor: default; }
 
