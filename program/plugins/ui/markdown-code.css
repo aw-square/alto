@@ -21,19 +21,44 @@
   word-break: normal;
 }
 
+:root figure.cordis-code-block {
+  position: relative;
+}
+
 :root figure.cordis-code-block > figcaption {
   min-height: var(--control-default);
   gap: var(--space-2);
   padding: var(--space-1) var(--space-4);
-  border-bottom: 1px solid color-mix(in srgb, var(--code-block-border, var(--ui-border)) 65%, transparent);
+  border-bottom: 0;
   color: var(--markdown-code-caption-ink);
   font: var(--weight-regular) var(--type-supporting) / var(--line-control) var(--sans);
+}
+
+/* Standard fenced code blocks drop the language bar and float copy/actions
+   quietly in the top-right corner; quoted file selections keep their header. */
+:root figure.cordis-code-block:not(.seal-context *) > figcaption {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-2);
+  right: var(--space-2);
+  min-height: 0;
+  padding: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+:root figure.cordis-code-block:not(.seal-context *) > figcaption > span {
+  display: none;
 }
 
 :root figure.cordis-code-block .cordis-code-block-actions {
   gap: var(--space-1);
   margin: 0;
   margin-inline-start: var(--space-2);
+}
+
+:root figure.cordis-code-block:not(.seal-context *) .cordis-code-block-actions {
+  margin-inline-start: 0;
 }
 
 :root figure.cordis-code-block > figcaption button {
@@ -45,7 +70,12 @@
   border-radius: var(--ui-control-radius);
   background: transparent;
   box-shadow: none;
+  pointer-events: auto;
   transition: none;
+}
+
+:root figure.cordis-code-block:not(.seal-context *) > figcaption button {
+  background: color-mix(in srgb, var(--code-block-background, var(--ui-surface-inset)) 78%, var(--ui-surface));
 }
 
 :root figure.cordis-code-block > figcaption button:is(:hover, :focus-visible):not(:disabled) {
@@ -82,7 +112,7 @@
   max-width: 100%;
   margin: 0;
   overflow: auto;
-  padding: var(--space-2) var(--space-4) var(--space-4);
+  padding: var(--space-4);
   color: var(--code-block-text, var(--ui-text));
   border: 0;
   border-radius: 0;
