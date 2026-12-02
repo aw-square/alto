@@ -1,5 +1,6 @@
 import { ArrowRight, History, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { clientStyles, type BrowserPlugin, type ClientHostService } from '../../src/client/plugin-api.js'
 import { WORKSPACE_HISTORY_STATE, type NamedConversation } from './workspace-history-api.js'
 import { errorMessage, threadRecencyAt, type LocalProject, type ThreadSummary } from '../../src/shared/protocol.js'
@@ -67,6 +68,8 @@ export function ChatHistoryPane({ visible, services }: WorkspacePaneKindProps & 
   const [openError, setOpenError] = useState('')
   const [query, setQuery] = useState('')
   const [messageSearch, setMessageSearch] = useState<MessageSearch | null>(null)
+  const [menu, setMenu] = useState<{ threadId: string; x: number; y: number }>()
+  const menuRef = useRef<HTMLDivElement>(null)
   const searchRequest = useRef(0)
   const search = useRef<HTMLInputElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
@@ -86,6 +89,28 @@ export function ChatHistoryPane({ visible, services }: WorkspacePaneKindProps & 
   const groups = useMemo(() => groupChatHistory(matches), [matches, visible])
 
   useEffect(() => () => { searchRequest.current++ }, [])
+
+  useEffect(() => {
+    if (!menu) return
+    const dismiss = (event: PointerEvent): void => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenu(undefined)
+    }
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setMenu(undefined)
+    }
+    const close = (): void => setMenu(undefined)
+    window.addEventListener('pointerdown', dismiss)
+    window.addEventListener('keydown', escape)
+    window.addEventListener('resize', close)
+    const scroller = scroll.current
+    scroller?.addEventListener('scroll', close, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', dismiss)
+      window.removeEventListener('keydown', escape)
+      window.removeEventListener('resize', close)
+      scroller?.removeEventListener('scroll', close)
+    }
+  }, [menu])
 
   const changeQuery = (value: string): void => {
     searchRequest.current++
@@ -189,8 +214,20 @@ export function ChatHistoryPane({ visible, services }: WorkspacePaneKindProps & 
               const validDate = timestamp > 0 && Number.isFinite(date.getTime())
               const workspace = historyWorkspace(thread, projects)
               const provider = providers?.find((provider) => provider.id === thread.providerId)?.label ?? thread.providerId
+              const workStatus = threadWorkStatus(statuses, thread.id) ?? (thread.status?.type === 'active' ? 'running' : undefined)
               return <li key={thread.id}>
-                <button type="button" className={clientStyles.button + ' chat-history-row'} onClick={() => open(thread)} title={title} aria-label={'Open chat: ' + title}>
+                <button
+                  type="button"
+                  className={clientStyles.button + ' chat-history-row'}
+                  onClick={() => open(thread)}
+                  onContextMenu={(event) => {
+                    if (workStatus === 'running' || workStatus === 'blocked') return
+                    event.preventDefault()
+                    setMenu({ threadId: thread.id, x: event.clientX, y: event.clientY })
+                  }}
+                  title={title}
+                  aria-label={'Open chat: ' + title}
+                >
                   <span className="chat-history-row-content">
                     <span className="chat-history-row-title">{title}</span>
                     {searching && tabTitles.has(thread.id) && <span className="chat-history-row-tab">Tab: {tabTitles.get(thread.id)!.join(' · ')}</span>}
@@ -200,7 +237,7 @@ export function ChatHistoryPane({ visible, services }: WorkspacePaneKindProps & 
                     </span>
                   </span>
                   <span className="chat-history-row-end">
-                    <ThreadStatusIndicator status={threadWorkStatus(statuses, thread.id) ?? (thread.status?.type === 'active' ? 'running' : undefined)} />
+                    <ThreadStatusIndicator status={workStatus} />
                     {validDate && <time dateTime={date.toISOString()} title={date.toLocaleString()}>{date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>}
                   </span>
                 </button>
@@ -223,6 +260,36 @@ export function ChatHistoryPane({ visible, services }: WorkspacePaneKindProps & 
         </div>
       </div>
     </div>
+    {menu && typeof document !== 'undefined' && (() => {
+      const current = threadWorkStatus(statuses, menu.threadId)
+      const unread = current === 'finished' || current === 'failed'
+      const left = Math.max(8, Math.min(menu.x, window.innerWidth - 176))
+      const top = Math.max(8, Math.min(menu.y, window.innerHeight - 52))
+      return createPortal(
+        <div
+          ref={menuRef}
+          className={clientStyles.floatingPanel + ' chat-history-context-menu'}
+          role="menu"
+          aria-label="Chat options"
+          style={{ left, top }}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            autoFocus
+            onClick={() => {
+              if (unread) status.acknowledge(menu.threadId)
+              else status.markUnread?.(menu.threadId)
+              setMenu(undefined)
+            }}
+          >
+            {unread ? 'Mark as read' : 'Mark as unread'}
+          </button>
+        </div>,
+        document.body,
+      )
+    })()}
   </section>
 }
 

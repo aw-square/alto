@@ -28,6 +28,8 @@ interface PersistedThreadStatus {
   finished: Array<[string, number]>
   /** Added after version 1 shipped. Older stores omit it. */
   failed?: string[]
+  /** Chats explicitly marked unread by the user; exempt from automatic 24h expiry. */
+  unread?: string[]
 }
 
 const STORAGE_KEY = 'codex-cordis.thread-status'
@@ -49,8 +51,12 @@ function browserStorage(): Storage | undefined {
   }
 }
 
-function readPersisted(storage: Storage | undefined): { finished: Map<string, number>; failed: Set<string> } {
-  const empty = { finished: new Map<string, number>(), failed: new Set<string>() }
+function readPersisted(storage: Storage | undefined): {
+  finished: Map<string, number>
+  failed: Set<string>
+  unread: Set<string>
+} {
+  const empty = { finished: new Map<string, number>(), failed: new Set<string>(), unread: new Set<string>() }
   if (!storage) return empty
   try {
     const value = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null') as Partial<PersistedThreadStatus> | null
@@ -64,7 +70,10 @@ function readPersisted(storage: Storage | undefined): { finished: Map<string, nu
     const failed = new Set(Array.isArray(value.failed)
       ? value.failed.filter((id): id is string => typeof id === 'string' && finished.has(id))
       : [])
-    return { finished, failed }
+    const unread = new Set(Array.isArray(value.unread)
+      ? value.unread.filter((id): id is string => typeof id === 'string' && finished.has(id))
+      : [])
+    return { finished, failed, unread }
   } catch {
     return empty
   }
@@ -150,6 +159,9 @@ export class ThreadStatusService implements ClientThreadStatusService {
   private readonly running = new Set<string>()
   private readonly finished: Map<string, number>
   private readonly failed: Set<string>
+  private readonly manualUnread: Set<string>
+  /** Active chats manually marked unread stay unread until the user leaves and returns. */
+  private readonly deferAutoAcknowledge = new Set<string>()
   /** Finished Codex chats whose outcome has not arrived yet. */
   private readonly settling = new Map<string, number>()
   private blocked = new Map<string, ThreadBlockedKind>()
@@ -166,7 +178,9 @@ export class ThreadStatusService implements ClientThreadStatusService {
   private disposed = false
 
   private readonly visibilityChanged = (): void => {
-    if (visible() && this.activeThreadId) this.acknowledge(this.activeThreadId)
+    if (visible() && this.activeThreadId && !this.deferAutoAcknowledge.has(this.activeThreadId)) {
+      this.acknowledge(this.activeThreadId)
+    }
   }
 
   constructor(
@@ -188,6 +202,7 @@ export class ThreadStatusService implements ClientThreadStatusService {
     const persisted = readPersisted(this.storage)
     this.finished = persisted.finished
     this.failed = persisted.failed
+    this.manualUnread = persisted.unread
     this.activeThreadId = session.snapshot().threadId
 
     const current = host.snapshot().snapshot?.codex.activeThreadIds ?? []
@@ -195,7 +210,10 @@ export class ThreadStatusService implements ClientThreadStatusService {
     for (const event of host.journal()) this.replay(event)
     this.blocked = blockedThreads(host.snapshot().snapshot)
     this.pruneFinished()
-    if (this.activeThreadId && visible()) this.forget(this.activeThreadId)
+    if (this.activeThreadId && visible()) {
+      if (this.manualUnread.has(this.activeThreadId)) this.deferAutoAcknowledge.add(this.activeThreadId)
+      else this.forget(this.activeThreadId)
+    }
     this.persistFinished()
     this.state = this.buildSnapshot(0)
 
@@ -217,6 +235,27 @@ export class ThreadStatusService implements ClientThreadStatusService {
     if (!this.forget(threadId)) return
     this.persistFinished()
     this.emit()
+  }
+
+  markUnread(threadId: string): void {
+    const id = threadId.trim()
+    if (!id || this.running.has(id) || this.blocked.has(id)) return
+    this.clearSettling(id)
+    this.failed.delete(id)
+    const alreadyManual = this.finished.has(id) && this.manualUnread.has(id)
+    this.finished.set(id, Date.now())
+    this.manualUnread.add(id)
+    if (id === this.activeThreadId) {
+      this.deferAutoAcknowledge.add(id)
+      if (this.visibleFinishedTimer !== undefined) {
+        window.clearTimeout(this.visibleFinishedTimer)
+        delete this.visibleFinishedTimer
+      }
+    }
+    if (alreadyManual) return
+    this.persistFinished()
+    this.emit()
+    this.scheduleExpiry()
   }
 
   dispose(): void {
@@ -329,6 +368,8 @@ export class ThreadStatusService implements ClientThreadStatusService {
   private forget(threadId: string): boolean {
     this.clearSettling(threadId)
     this.failed.delete(threadId)
+    this.manualUnread.delete(threadId)
+    this.deferAutoAcknowledge.delete(threadId)
     return this.finished.delete(threadId)
   }
 
@@ -360,6 +401,7 @@ export class ThreadStatusService implements ClientThreadStatusService {
   private syncSession(): void {
     const nextThreadId = this.session.snapshot().threadId
     if (nextThreadId === this.activeThreadId) return
+    if (this.activeThreadId) this.deferAutoAcknowledge.delete(this.activeThreadId)
     this.activeThreadId = nextThreadId
     if (nextThreadId && visible()) this.acknowledge(nextThreadId)
   }
@@ -367,13 +409,17 @@ export class ThreadStatusService implements ClientThreadStatusService {
   private pruneFinished(): void {
     const cutoff = Date.now() - this.retentionMs
     for (const [threadId, finishedAt] of this.finished) {
+      if (this.manualUnread.has(threadId)) continue
       if (finishedAt < cutoff) this.forget(threadId)
     }
   }
 
   private scheduleExpiry(): void {
     if (this.expiryTimer !== undefined) window.clearTimeout(this.expiryTimer)
-    const oldest = Math.min(...this.finished.values())
+    const expirable = [...this.finished]
+      .filter(([threadId]) => !this.manualUnread.has(threadId))
+      .map(([, finishedAt]) => finishedAt)
+    const oldest = Math.min(...expirable)
     if (!Number.isFinite(oldest)) {
       delete this.expiryTimer
       return
@@ -397,6 +443,7 @@ export class ThreadStatusService implements ClientThreadStatusService {
         version: 1,
         finished: [...this.finished],
         ...(this.failed.size ? { failed: [...this.failed] } : {}),
+        ...(this.manualUnread.size ? { unread: [...this.manualUnread] } : {}),
       } satisfies PersistedThreadStatus))
     } catch {
       // Completion indicators remain available for this session when storage is unavailable.

@@ -11,6 +11,9 @@ import type {
   ClientSessionSnapshot,
 } from '../program/plugins/session-api.js'
 import { ThreadStatusService } from '../program/plugins/thread-status.client.js'
+import workspaceThreadStatus from '../program/plugins/workspace-thread-status.client.js'
+import type { WorkspaceTabAction } from '../program/plugins/workspace-layout-api.js'
+import type { WorkspaceView } from '../program/plugins/workspace-layout-state.js'
 import {
   aggregateBlockedKind,
   aggregateThreadWorkStatus,
@@ -396,5 +399,128 @@ describe('chat status', () => {
     expect(renderToStaticMarkup(<ThreadStatusIndicator status="failed" />)).toContain('aria-label="Failed"')
     expect(renderToStaticMarkup(<ThreadStatusIndicator status="failed" label="Failed (cargo): 2 tests" />))
       .toContain('title="Failed (cargo): 2 tests"')
+  })
+
+  it('marks idle chats as unread, persists across reloads, and clears when returning after switching away', () => {
+    const restore = installBrowserGlobals()
+    const hostListeners = new Set<(event: HarnessEvent) => void>()
+    const emitHost = (event: HarnessEvent): void => { for (const listener of hostListeners) listener(event) }
+    const sessionListeners = new Set<() => void>()
+    const emitSession = (): void => { for (const listener of sessionListeners) listener() }
+    let currentSession = sessionSnapshot('thread-active')
+    const host = {
+      snapshot: () => ({ snapshot: { codex: { activeThreadIds: [] }, pendingRequests: [] } as unknown as HarnessSnapshot }),
+      journal: () => [],
+      onEvent: (listener: (event: HarnessEvent) => void) => {
+        hostListeners.add(listener)
+        return () => hostListeners.delete(listener)
+      },
+    } as unknown as ClientHostService
+    const session = {
+      snapshot: () => currentSession,
+      subscribe: (listener: () => void) => {
+        sessionListeners.add(listener)
+        return () => sessionListeners.delete(listener)
+      },
+    } as unknown as ClientSessionService
+    const service = new ThreadStatusService(host, session, { finishedRetentionMs: 60_000 })
+
+    try {
+      // Marking the active chat unread stays unread across window focus until switching away and back
+      service.markUnread('thread-active')
+      expect(threadWorkStatus(service.snapshot(), 'thread-active')).toBe('finished')
+      window.dispatchEvent(new Event('focus'))
+      expect(threadWorkStatus(service.snapshot(), 'thread-active')).toBe('finished')
+
+      // Persists across reload even when the chat is active or older than retention
+      const persisted = JSON.parse(window.localStorage.getItem('codex-cordis.thread-status') ?? '{}') as {
+        version: number
+        finished: Array<[string, number]>
+        unread?: string[]
+      }
+      expect(persisted.unread).toContain('thread-active')
+      window.localStorage.setItem('codex-cordis.thread-status', JSON.stringify({
+        ...persisted,
+        finished: [['thread-active', Date.now() - 48 * 60 * 60 * 1_000]],
+      }))
+      const reloaded = new ThreadStatusService(host, session, { finishedRetentionMs: 60_000 })
+      expect(threadWorkStatus(reloaded.snapshot(), 'thread-active')).toBe('finished')
+      reloaded.dispose()
+
+      // Switch away to another chat, then return -> clears automatically
+      currentSession = sessionSnapshot('thread-other')
+      emitSession()
+      expect(threadWorkStatus(service.snapshot(), 'thread-active')).toBe('finished')
+      currentSession = sessionSnapshot('thread-active')
+      emitSession()
+      expect(threadWorkStatus(service.snapshot(), 'thread-active')).toBeUndefined()
+
+      // Running chats ignore markUnread
+      emitHost({ type: 'codex.notification', payload: { method: 'turn/started', params: { threadId: 'thread-busy' } } })
+      service.markUnread('thread-busy')
+      expect(threadWorkStatus(service.snapshot(), 'thread-busy')).toBe('running')
+    } finally {
+      service.dispose()
+      restore()
+    }
+  })
+
+  it('registers Mark as unread and Mark as read workspace tab context actions', async () => {
+    const restore = installBrowserGlobals()
+    const host = {
+      snapshot: () => ({ snapshot: { codex: { activeThreadIds: [] }, pendingRequests: [] } as unknown as HarnessSnapshot }),
+      journal: () => [],
+      onEvent: () => () => undefined,
+    } as unknown as ClientHostService
+    const session = {
+      snapshot: () => sessionSnapshot('thread-other'),
+      subscribe: () => () => undefined,
+    } as unknown as ClientSessionService
+    const status = new ThreadStatusService(host, session)
+    const actions: WorkspaceTabAction[] = []
+    const ctx = new Context()
+    ctx.provide('clientThreadStatus', status)
+    ctx.provide('clientWorkspaceLayout', {
+      registerTabAddon: () => ({ dispose: async () => undefined }),
+      registerTabAction: (_owner: Context, action: WorkspaceTabAction) => {
+        actions.push(action)
+        return { dispose: async () => undefined }
+      },
+    })
+    const fork = await ctx.plugin(workspaceThreadStatus)
+
+    try {
+      const view: WorkspaceView = {
+        id: 'ws-1',
+        name: 'Chat tab',
+        workspace: '/tmp/project',
+        focusedPaneId: 'pane-1',
+        root: {
+          type: 'pane',
+          id: 'pane-1',
+          workspace: '/tmp/project',
+          thread: { id: 'thread-1', title: 'Chat', preview: '', cwd: '/tmp/project', createdAt: 0, updatedAt: 0 },
+        },
+      }
+      const markUnread = actions.find((action) => action.id === 'workspace-thread-status.mark-unread')!
+      const markRead = actions.find((action) => action.id === 'workspace-thread-status.mark-read')!
+
+      expect(markUnread.available(view)).toBe(true)
+      expect(markRead.available(view)).toBe(false)
+
+      markUnread.run(view)
+      expect(threadWorkStatus(status.snapshot(), 'thread-1')).toBe('finished')
+      expect(markUnread.available(view)).toBe(false)
+      expect(markRead.available(view)).toBe(true)
+
+      markRead.run(view)
+      expect(threadWorkStatus(status.snapshot(), 'thread-1')).toBeUndefined()
+      expect(markUnread.available(view)).toBe(true)
+      expect(markRead.available(view)).toBe(false)
+    } finally {
+      await fork.dispose()
+      status.dispose()
+      restore()
+    }
   })
 })

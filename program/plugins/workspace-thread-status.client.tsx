@@ -3,6 +3,7 @@ import { memo, useCallback } from 'react'
 import {
   aggregateBlockedKind,
   aggregateThreadWorkStatus,
+  threadWorkStatus,
   threadWorkStatusCounts,
   type ClientThreadStatusSnapshot,
   type ThreadBlockedKind,
@@ -11,6 +12,7 @@ import {
 } from './thread-status-api.js'
 import { ThreadStatusIndicator } from './ui/thread-status.js'
 import { useStoreSelector } from './ui/store-selector.js'
+import { workspaceViewThreads } from './workspace-tab-data.js'
 import type { WorkspaceTabAddonProps, WorkspaceTabGroupAddonProps } from './workspace-layout-api.js'
 
 const workspaceThreadStatus: Plugin = (ctx) => {
@@ -59,6 +61,43 @@ const workspaceThreadStatus: Plugin = (ctx) => {
     order: 10,
     renderer: TabStatus,
     groupRenderer: GroupStatus,
+  })
+
+  ctx.clientWorkspaceLayout.registerTabAction(ctx, {
+    id: 'workspace-thread-status.mark-unread',
+    label: 'Mark as unread',
+    order: 5,
+    available: (view) => {
+      const snapshot = threadStatus.snapshot()
+      const ids = workspaceViewThreads(view).map((thread) => thread.id)
+      return ids.length > 0 && ids.some((id) => threadWorkStatus(snapshot, id) === undefined)
+    },
+    run: (view) => {
+      const snapshot = threadStatus.snapshot()
+      for (const thread of workspaceViewThreads(view)) {
+        if (threadWorkStatus(snapshot, thread.id) === undefined) {
+          threadStatus.markUnread?.(thread.id)
+        }
+      }
+    },
+  })
+
+  ctx.clientWorkspaceLayout.registerTabAction(ctx, {
+    id: 'workspace-thread-status.mark-read',
+    label: 'Mark as read',
+    order: 6,
+    available: (view) => {
+      const snapshot = threadStatus.snapshot()
+      return workspaceViewThreads(view).some((thread) => {
+        const current = threadWorkStatus(snapshot, thread.id)
+        return current === 'finished' || current === 'failed'
+      })
+    },
+    run: (view) => {
+      for (const thread of workspaceViewThreads(view)) {
+        threadStatus.acknowledge(thread.id)
+      }
+    },
   })
 }
 
