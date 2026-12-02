@@ -82,6 +82,7 @@ export interface ClientSessionService {
   ensureThread(workspace?: string): Promise<string>
   newThread(project?: LocalProject | null): void
   retargetNewThread(project: LocalProject): boolean
+  setWorkingDirectory?(directory: string): boolean
   openThread(thread: ThreadSummary): Promise<void>
   renameThread(threadId: string, name: string): Promise<void>
   prefetchThread(thread: ThreadSummary): Promise<void>
@@ -109,6 +110,7 @@ export interface ClientConversationService {
   ensureThread(workspace?: string): Promise<string>
   newThread(project?: LocalProject | null): void
   retargetNewThread(project: LocalProject): boolean
+  setWorkingDirectory?(directory: string): boolean
   openThread(thread: ThreadSummary): Promise<void>
   renameThread(threadId: string, name: string): Promise<void>
   prefetchThread(thread: ThreadSummary): Promise<void>
