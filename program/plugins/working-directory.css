@@ -1,0 +1,261 @@
+.working-directory-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: min(32%, 190px);
+  flex: 0 1 auto;
+}
+
+.working-directory-trigger {
+  display: flex;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  color: var(--ui-text-secondary);
+  border: 0;
+  border-radius: var(--ui-control-radius);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--ui-font);
+  font-size: var(--ui-size);
+  font-weight: var(--ui-weight);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.working-directory-trigger:hover {
+  color: var(--ui-text-strong);
+  background: var(--ui-hover);
+}
+
+.working-directory-trigger[aria-expanded='true'] {
+  color: var(--ui-text-strong);
+  background: var(--ui-selected);
+}
+
+.working-directory-trigger:active,
+.working-directory-trigger[aria-expanded='true']:active {
+  background: var(--ui-pressed);
+}
+
+.working-directory-trigger:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.working-directory-trigger > svg {
+  flex: 0 0 auto;
+  stroke-width: 1.65;
+}
+
+.working-directory-label {
+  display: block;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.working-directory-popover {
+  position: fixed;
+  z-index: 520;
+  width: 344px;
+  box-sizing: border-box;
+  max-height: min(440px, calc(100vh - 20px));
+  padding: 10px;
+  overflow: auto;
+  color: var(--ui-text);
+  font: var(--weight-regular) var(--ui-size) / var(--ui-line) var(--ui-font);
+}
+
+.working-directory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 8px;
+}
+
+.working-directory-header strong {
+  color: var(--ui-text-strong);
+  font-weight: var(--ui-weight);
+}
+
+.working-directory-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.working-directory-icon-action {
+  width: 24px;
+  height: 24px;
+}
+
+.working-directory-current {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: var(--ui-row-radius);
+  background: var(--ui-surface-inset);
+  color: var(--ui-text);
+  font-family: var(--mono);
+  font-size: var(--type-supporting);
+  line-height: 1.4;
+  word-break: break-all;
+  user-select: text;
+}
+
+.working-directory-current code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.working-directory-feedback {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: var(--ui-row-radius);
+  background: var(--ui-surface-inset);
+  color: var(--ui-text-secondary);
+  font-size: var(--type-supporting);
+  line-height: 1.4;
+}
+
+.working-directory-feedback.is-error {
+  color: var(--danger);
+}
+
+.working-directory-form {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 8px;
+}
+
+.working-directory-input {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: var(--type-supporting);
+}
+
+.working-directory-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.working-directory-submit-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.working-directory-action-btn {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  font-size: var(--type-supporting);
+  white-space: nowrap;
+}
+
+.working-directory-list {
+  display: grid;
+  gap: 2px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ui-divider);
+}
+
+.working-directory-section-title {
+  padding: 0 6px 4px;
+  color: var(--ui-text-secondary);
+  font-size: var(--type-supporting);
+  font-weight: var(--ui-weight);
+}
+
+.working-directory-option {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  text-align: left;
+}
+
+.working-directory-option.is-selected {
+  color: var(--ui-text-strong);
+  background: var(--ui-selected);
+}
+
+.working-directory-option-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--ui-text-secondary);
+  border-radius: var(--ui-row-radius);
+  background: var(--ui-surface-inset);
+}
+
+.working-directory-option-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.working-directory-option-text strong,
+.working-directory-option-text small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.working-directory-option-text strong {
+  color: var(--ui-text-strong);
+  font-size: var(--ui-size);
+  font-weight: var(--ui-weight);
+}
+
+.working-directory-option-text small {
+  margin-top: 1px;
+  color: var(--ui-text-secondary);
+  font-size: var(--type-supporting);
+  font-weight: var(--weight-regular);
+}
+
+.working-directory-option > svg {
+  flex: 0 0 auto;
+  color: var(--ui-action);
+  stroke-width: 1.7;
+}
+
+.working-directory-popover .is-spinning {
+  animation: working-directory-spin 1.35s linear infinite;
+}
+
+@keyframes working-directory-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@container conversation-column (max-width: 520px) {
+  .working-directory-control {
+    max-width: min(28%, 116px);
+  }
+  .working-directory-trigger {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+}

@@ -687,6 +687,15 @@
               "module": "plugins/local-workspace-registration.ts",
               "enabled": true,
               "config": {}
+            },
+            {
+              "id": "working-directory",
+              "name": "Working Directory",
+              "description": "Shows each local chat’s working directory in the pane header and lets you switch folders, browse via Finder, or open a new pane in another folder.",
+              "module": "plugins/working-directory.ts",
+              "client": "plugins/working-directory.client.tsx",
+              "enabled": true,
+              "config": {}
             }
           ]
         },

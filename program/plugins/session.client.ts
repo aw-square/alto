@@ -696,6 +696,19 @@ export class SessionService implements ClientSessionService {
     return true
   }
 
+  setWorkingDirectory(directory: string): boolean {
+    if (this.state.threadId || this.state.turn.tag !== 'idle') return false
+    const workspace = directory.trim()
+    if (!workspace) return false
+    const matched = projectForWorkspace(this.state.projects, workspace)
+    const nextSelection = matched ? matched.id : undefined
+    if (workspace === this.state.session.workspace && this.projectSelection === nextSelection) return true
+    this.projectSelection = nextSelection
+    this.clearThread({ ...this.state.session, workspace })
+    this.scheduleResources()
+    return true
+  }
+
   async openThread(thread: ThreadSummary): Promise<void> {
     if (thread.id === this.state.threadId) return
     this.projectSelection = thread.projectId ?? null
@@ -1522,6 +1535,7 @@ export class RoutedSessionService implements ClientSessionService, ClientSession
   ensureThread(workspace?: string): Promise<string> { return this.activeSession().ensureThread(workspace) }
   newThread(project?: LocalProject | null): void { this.activeSession().newThread(project) }
   retargetNewThread(project: LocalProject): boolean { return this.activeSession().retargetNewThread(project) }
+  setWorkingDirectory(directory: string): boolean { return this.activeSession().setWorkingDirectory?.(directory) ?? false }
   openThread(thread: ThreadSummary): Promise<void> { return this.activeSession().openThread(thread) }
   renameThread(threadId: string, name: string): Promise<void> {
     return this.activeSession().renameThread(threadId, name)

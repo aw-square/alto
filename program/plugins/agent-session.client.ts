@@ -620,6 +620,10 @@ export class AgentSessionService implements ClientSessionService {
     if (this.threadId || this.state.turn.tag !== 'idle') return false
     return this.native.retargetNewThread(project)
   }
+  setWorkingDirectory(directory: string): boolean {
+    if (this.threadId || this.state.turn.tag !== 'idle') return false
+    return this.native.setWorkingDirectory?.(directory) ?? false
+  }
   async openThread(thread: ThreadSummary): Promise<void> {
     this.cancelChatOpen()
     this.pendingRestore = undefined
