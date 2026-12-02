@@ -879,7 +879,16 @@ html[data-alto-theme='dark'] .workspace-pane-composer .composer.is-editing {
   opacity: 0;
 }
 
-.workspace-chat-pane:not(.is-focused) .workspace-pane-composer:focus-within .composer-wrap {
+html[data-composer-unfocused='dim'] .workspace-chat-pane:not(.is-focused) .workspace-pane-composer .composer-wrap {
+  opacity: 0.62;
+}
+
+html[data-composer-unfocused='dim'] .workspace-chat-pane:not(.is-focused) .workspace-pane-composer:hover .composer-wrap {
+  opacity: 0.85;
+}
+
+.workspace-chat-pane:not(.is-focused) .workspace-pane-composer:focus-within .composer-wrap,
+html[data-composer-unfocused='dim'] .workspace-chat-pane:not(.is-focused) .workspace-pane-composer:focus-within .composer-wrap {
   opacity: 1;
 }
 .workspace-chat-pane .turn-progress-surface:has(~ .workspace-pane-composer .composer.is-expanded) .turn-progress-control {

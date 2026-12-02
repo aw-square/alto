@@ -25,6 +25,7 @@ interface ComposerPreferenceStorage {
 export interface ComposerPreference {
   version: 1
   autoExpand: boolean
+  keepVisibleWhenUnfocused: boolean
 }
 
 export interface ComposerPreferenceSnapshot extends ComposerPreference {
@@ -34,15 +35,23 @@ export interface ComposerPreferenceSnapshot extends ComposerPreference {
 export function parseComposerPreference(
   value: unknown,
   autoExpandByDefault = false,
+  keepVisibleWhenUnfocusedByDefault = false,
 ): ComposerPreference {
   if (!isRecord(value) || value.version !== 1) {
-    return { version: 1, autoExpand: autoExpandByDefault }
+    return {
+      version: 1,
+      autoExpand: autoExpandByDefault,
+      keepVisibleWhenUnfocused: keepVisibleWhenUnfocusedByDefault,
+    }
   }
   return {
     version: 1,
     autoExpand: typeof value.autoExpand === 'boolean'
       ? value.autoExpand
       : autoExpandByDefault,
+    keepVisibleWhenUnfocused: typeof value.keepVisibleWhenUnfocused === 'boolean'
+      ? value.keepVisibleWhenUnfocused
+      : keepVisibleWhenUnfocusedByDefault,
   }
 }
 
@@ -61,6 +70,7 @@ export class ComposerPreferenceController {
   constructor(
     autoExpandByDefault = false,
     private readonly storage = composerPreferenceStorage(),
+    keepVisibleWhenUnfocusedByDefault = false,
   ) {
     let stored: unknown
     try {
@@ -69,7 +79,7 @@ export class ComposerPreferenceController {
       stored = undefined
     }
     this.state = {
-      ...parseComposerPreference(stored, autoExpandByDefault),
+      ...parseComposerPreference(stored, autoExpandByDefault, keepVisibleWhenUnfocusedByDefault),
       revision: 0,
     }
   }
@@ -83,11 +93,26 @@ export class ComposerPreferenceController {
 
   setAutoExpand(autoExpand: boolean): void {
     if (this.state.autoExpand === autoExpand) return
-    this.state = { version: 1, autoExpand, revision: this.state.revision + 1 }
+    this.update({ ...this.state, autoExpand })
+  }
+
+  setKeepVisibleWhenUnfocused(keepVisibleWhenUnfocused: boolean): void {
+    if (this.state.keepVisibleWhenUnfocused === keepVisibleWhenUnfocused) return
+    this.update({ ...this.state, keepVisibleWhenUnfocused })
+  }
+
+  private update(next: ComposerPreference): void {
+    this.state = {
+      version: 1,
+      autoExpand: next.autoExpand,
+      keepVisibleWhenUnfocused: next.keepVisibleWhenUnfocused,
+      revision: this.state.revision + 1,
+    }
     try {
       this.storage?.setItem(COMPOSER_PREFERENCE_STORAGE_KEY, JSON.stringify({
         version: 1,
-        autoExpand,
+        autoExpand: next.autoExpand,
+        keepVisibleWhenUnfocused: next.keepVisibleWhenUnfocused,
       } satisfies ComposerPreference))
     } catch {
       // The preference still applies to the current window when storage is unavailable.
@@ -109,6 +134,14 @@ function ComposerSettings({ controller }: { controller: ComposerPreferenceContro
           onClick={() => controller.setAutoExpand(!preference.autoExpand)}
         >
           <SettingsSwitch on={preference.autoExpand} />
+        </SettingsRow>
+        <SettingsRow
+          label="Keep composer visible in unfocused panes"
+          description="Slightly dim the composer in inactive panes instead of hiding it."
+          checked={preference.keepVisibleWhenUnfocused}
+          onClick={() => controller.setKeepVisibleWhenUnfocused(!preference.keepVisibleWhenUnfocused)}
+        >
+          <SettingsSwitch on={preference.keepVisibleWhenUnfocused} />
         </SettingsRow>
       </div>
     </section>
@@ -432,12 +465,35 @@ export function ComposerSurface({
 
 interface ComposerConfig {
   composerAutoExpandByDefault?: boolean
+  keepComposerVisibleWhenUnfocusedByDefault?: boolean
 }
 
 const composerClient: BrowserPlugin<ComposerConfig> = (ctx, config) => {
   const ui = ctx.clientUi
   const composer = new ComposerService()
-  const preferences = new ComposerPreferenceController(config?.composerAutoExpandByDefault === true)
+  const preferences = new ComposerPreferenceController(
+    config?.composerAutoExpandByDefault === true,
+    composerPreferenceStorage(),
+    config?.keepComposerVisibleWhenUnfocusedByDefault === true,
+  )
+  ctx.effect(() => {
+    const syncAttribute = (): void => {
+      if (typeof document === 'undefined') return
+      if (preferences.snapshot().keepVisibleWhenUnfocused) {
+        document.documentElement.dataset.composerUnfocused = 'dim'
+      } else {
+        delete document.documentElement.dataset.composerUnfocused
+      }
+    }
+    syncAttribute()
+    const unsubscribe = preferences.subscribe(syncAttribute)
+    return () => {
+      unsubscribe()
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.composerUnfocused
+      }
+    }
+  }, 'composer.unfocusedVisibility')
   ctx.provide('clientComposer', composer)
   const Component = (props: ComposerComponentProps) => (
     <ComposerSurface {...props} ui={ui} composer={composer} preferences={preferences} />
@@ -448,7 +504,7 @@ const composerClient: BrowserPlugin<ComposerConfig> = (ctx, config) => {
   ui.registerSurface(ctx, 'default-composer', Surface)
   ui.registerSettingsPage(ctx, {
     id: 'composer', label: 'Composer', placement: 'general',
-    keywords: ['composer', 'input', 'typing', 'expand', 'resize', 'focus'], order: 10,
+    keywords: ['composer', 'input', 'typing', 'expand', 'resize', 'focus', 'unfocused', 'dim', 'visible', 'pane'], order: 10,
     renderer: () => <ComposerSettings controller={preferences} />,
   })
 }
