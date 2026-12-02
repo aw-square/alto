@@ -29,6 +29,7 @@ export interface ClientThreadStatusService {
   subscribe(listener: () => void): () => void
   snapshot(): ClientThreadStatusSnapshot
   acknowledge(threadId: string): void
+  markUnread?(threadId: string): void
 }
 
 // All badges and chat lists share one index for each immutable store snapshot.
@@ -86,6 +87,10 @@ export class OptionalThreadStatusService implements ClientThreadStatusService {
 
   acknowledge(threadId: string): void {
     this.current?.acknowledge(threadId)
+  }
+
+  markUnread(threadId: string): void {
+    this.current?.markUnread?.(threadId)
   }
 
   dispose(): void {
