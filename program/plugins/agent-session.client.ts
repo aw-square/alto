@@ -4,7 +4,7 @@ import { isRecord, type LocalProject, type LocalProjectInput, type PermissionMod
 import type { AgentConfigSelection, ClientSessionService, ClientSessionSnapshot } from './session-api.js'
 import { AGENT_CHATS_STATE, agentChatStateKey, isAgentChatId, type AgentChat, type AgentChatCatalog, agentPromptInput } from './agent-chats-api.js'
 import { configuredDefaults } from './session-defaults.js'
-import type { ModelDefaultsUpdate } from './model-defaults-api.js'
+import { MODEL_DEFAULTS_DISCOVER, type ModelDefaultsUpdate } from './model-defaults-api.js'
 import { beginModelChoice, failModelChoice, rememberedModelDefaults, rememberModelChoice, saveModelDefaults, type ModelChoiceIntent } from './model-defaults-memory.client.js'
 import { draftAgentConfig, resolveDraftConfigValue } from './agent-model-options.js'
 import { projectForWorkspace } from './ui/history-model.js'
@@ -41,9 +41,17 @@ function agentSummaries(projects: LocalProject[], threads: ThreadSummary[]): Thr
   return summaries
 }
 
+function isLocalDiscoverableAcpProvider(provider: AgentProviderSnapshot | undefined): boolean {
+  return provider?.protocol === 'acp'
+    && !provider.remoteLocation
+    && (!provider.location || provider.location.id === 'local')
+    && provider.capabilities.durableSession !== true
+}
+
 export class AgentSessionService implements ClientSessionService {
   private configurationKey = ''
   private draftConfig = new Map<string, string>()
+  private discoveredConfig = new Map<string, { baseline: AgentConfigOption[] | undefined; configOptions: AgentConfigOption[] }>()
   private configuration: NonNullable<AgentChat['configOptions']> = []
   private models: NonNullable<ClientSessionSnapshot['models']> = []
   private workspaceNameKey = ''
@@ -203,6 +211,7 @@ export class AgentSessionService implements ClientSessionService {
         connected: common.connected && (!chat?.remote || chat.remote.state === 'connected'),
         agentConfig: config, ...(chat?.plan ? { agentPlan: chat.plan } : {}), ...(chat?.usage ? { agentUsage: chat.usage } : {}), ...(chat?.commands ? { agentCommands: chat.commands } : {}),
         canSteer: provider?.capabilities.steering === true, acceptsImages: provider?.capabilities.images === true,
+        canLoadModels: !chat && !this.threadId && isLocalDiscoverableAcpProvider(provider),
         session: { workspace, permissionMode: this.permissionMode ?? chat?.permissionMode ?? native.session.permissionMode, ...(model ? { model: model.currentValue } : {}), ...(effort ? { effort: effort.currentValue } : {}) },
         remoteStarting,
         activeProjectId: project?.id, projectScope: project ? 'workspace' : 'unscoped',
@@ -331,13 +340,18 @@ export class AgentSessionService implements ClientSessionService {
     }
     const saved = preferences?.choices[this.providerId]
     const defaults = { ...inherited, ...saved }
+    const discovered = this.discoveredConfig.get(this.providerId)
+    const providerConfig = discovered && provider?.configOptions === discovered.baseline
+      ? discovered.configOptions
+      : provider?.configOptions
+    if (discovered && provider?.configOptions !== discovered.baseline) this.discoveredConfig.delete(this.providerId)
     const configurationKey = liveKey
-      ?? JSON.stringify([this.providerId, this.threadId, provider?.configOptions, remoteCodex ? nativeModels : [], defaults, [...this.draftConfig]])
+      ?? JSON.stringify([this.providerId, this.threadId, providerConfig, remoteCodex ? nativeModels : [], defaults, [...this.draftConfig]])
     if (configurationKey === this.configurationKey) return
     this.configurationKey = configurationKey
     let config = chat?.configOptions ?? []
     if (!chat && !this.threadId) {
-      config = (provider?.configOptions ?? []).filter((option) => option.category === 'agent' || option.category === 'model' || option.category === 'thought_level')
+      config = (providerConfig ?? []).filter((option) => option.category === 'agent' || option.category === 'model' || option.category === 'thought_level')
       const modelId = config.find((option) => option.category === 'model')?.id
       config = draftAgentConfig(provider?.agentId ?? provider?.id ?? '', config, (modelId ? this.draftConfig.get(modelId) : undefined) ?? defaults.model)
       if (remoteCodex && nativeModels.length) {
@@ -405,7 +419,28 @@ export class AgentSessionService implements ClientSessionService {
   }
   hasSurface(id: string): boolean { return this.native.hasSurface(id) }
   async loadModels(): Promise<void> {
-    if (this.providerId === 'codex') await this.native.loadModels?.()
+    if (this.providerId === 'codex') {
+      await this.native.loadModels?.()
+      return
+    }
+    const providerId = this.providerId
+    const provider = this.catalog().providers.find((candidate) => candidate.id === providerId)
+    if (this.threadId || this.chat || !isLocalDiscoverableAcpProvider(provider)) return
+    const cwd = this.state.session.workspace || this.host.snapshot().snapshot?.server.projectRoot || ''
+    if (!cwd) throw new Error('Choose a workspace before loading models')
+    const baseline = provider?.configOptions
+    const result = await this.host.call(MODEL_DEFAULTS_DISCOVER, { providerId, cwd })
+    if (this.disposed) return
+    if (isRecord(result) && Array.isArray(result.configOptions)) {
+      const currentProvider = this.catalog().providers.find((candidate) => candidate.id === providerId)
+      if (currentProvider?.configOptions === baseline) {
+        this.discoveredConfig.set(providerId, {
+          baseline,
+          configOptions: result.configOptions as unknown as AgentConfigOption[],
+        })
+      }
+      if (this.providerId === providerId && !this.threadId && !this.chat) this.sync()
+    }
   }
   saveModelDefaults(update: ModelDefaultsUpdate): Promise<void> { return saveModelDefaults(this.host, update) }
   setModel(model: string | undefined): void | Promise<void> {

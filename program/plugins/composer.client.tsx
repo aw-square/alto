@@ -248,6 +248,7 @@ function composerSnapshotEqual(
     && left.models === right.models
     && left.providers === right.providers
     && left.acceptsImages === right.acceptsImages
+    && left.canLoadModels === right.canLoadModels
     && left.connected === right.connected
     && left.harness?.codex.status === right.harness?.codex.status
     && left.harness?.codex.models === right.harness?.codex.models
@@ -403,7 +404,7 @@ export function ComposerSurface({
       providerId={state.providerId}
       providerLocked={Boolean(state.threadId && state.activities.length) || state.turn.tag !== 'idle'}
       onProviderChange={(id, selection) => session.setProvider?.(id, selection)}
-      {...((!state.providerId || state.providerId === 'codex') && session.loadModels
+      {...((!state.providerId || state.providerId === 'codex' || state.canLoadModels) && session.loadModels
         ? { onModelsRequest: async () => { await session.loadModels?.() } }
         : {})}
       model={state.session.model}

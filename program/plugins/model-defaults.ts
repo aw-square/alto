@@ -70,10 +70,13 @@ const modelDefaults: HarnessPlugin = (ctx) => {
     return operation
   })
 
+  const discoveries = new Map<string, Promise<JsonValue>>()
   extensions.registerMethod(ctx, MODEL_DEFAULTS_DISCOVER, async (payload) => {
     if (!active || !isRecord(payload) || !validDefaultProviderId(payload.providerId)) throw new Error('An enabled providerId is required')
     if (typeof payload.cwd !== 'string' || !path.isAbsolute(payload.cwd)) throw new Error('An absolute cwd is required')
-    const provider = payload.providerId === 'codex' ? undefined : agents.provider(payload.providerId)
+    const providerId = payload.providerId
+    const cwd = payload.cwd
+    const provider = providerId === 'codex' ? undefined : agents.provider(providerId)
     const snapshot: AgentProviderSnapshot = provider?.snapshot() ?? {
       id: 'codex', label: 'Codex', protocol: 'codex-app-server', status: codex.snapshot().status,
       capabilities: { images: true, resources: true, mcpServers: false, sessionHistory: true, sessionModes: false },
@@ -83,18 +86,26 @@ const modelDefaults: HarnessPlugin = (ctx) => {
       || (snapshot.location && snapshot.location.id !== 'local') || snapshot.capabilities.durableSession) {
       return { configOptions: snapshot.configOptions ?? [], provider: snapshot } as unknown as JsonValue
     }
+    const existing = discoveries.get(providerId)
+    if (existing) return existing
     // Only an explicit discovery request starts a local agent. A temporary
     // session asks for the real catalog and closes without ever sending a prompt.
-    const temporary = await provider.createSession({ cwd: payload.cwd, permissionMode: 'ask', mcpServers: [] })
-    let configOptions = temporary.configOptions ?? []
-    try {
+    const request = (async () => {
+      const temporary = await provider.createSession({ cwd, permissionMode: 'ask', mcpServers: [] })
+      let configOptions = temporary.configOptions ?? []
+      try {
+        if (!active) throw new Error('Model defaults are unavailable')
+        configOptions = structuredClone(configOptions)
+      } finally {
+        await provider.closeSession(temporary.id)
+      }
       if (!active) throw new Error('Model defaults are unavailable')
-      configOptions = structuredClone(configOptions)
-    } finally {
-      await provider.closeSession(temporary.id)
-    }
-    if (!active) throw new Error('Model defaults are unavailable')
-    return { configOptions, provider: provider.snapshot() } as unknown as JsonValue
+      return { configOptions, provider: provider.snapshot() } as unknown as JsonValue
+    })().finally(() => {
+      if (discoveries.get(providerId) === request) discoveries.delete(providerId)
+    })
+    discoveries.set(providerId, request)
+    return request
   })
 
   const status = async () => {

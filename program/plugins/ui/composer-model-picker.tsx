@@ -47,6 +47,8 @@ export function ComposerModelPicker({
   const previousFocus = useRef(focus)
   const hadModels = useRef(models.length > 0)
   const wasBusy = useRef(false)
+  const wasLoading = useRef(false)
+  const autoLoadedProviders = useRef(new Set<string>())
   const busyFocus = useRef<HTMLElement | null>(null)
   const latestOpenChange = useRef(onOpenChange)
   latestOpenChange.current = onOpenChange
@@ -85,7 +87,7 @@ export function ComposerModelPicker({
   const reasoningOptions = selectedModel?.supportedReasoningEfforts ?? []
   const summary = [selectedModel?.displayName ?? model ?? `${selection.label} default`, effortLabel(reasoning)].join(' ')
   const busy = changingModel || changingAgent || pendingConfig !== undefined
-  const canLoadModels = !!onModelsRequest && providerId === 'codex'
+  const canLoadModels = !!onModelsRequest
   const extraOptions = agentConfig.filter(option => !['agent', 'model', 'thought_level', 'mode'].includes(option.category ?? ''))
   const hasMore = extraOptions.length > 0 || canLoadModels || (providerId === 'codex' && models.length > 0)
   const provider = providers.find(provider => provider.id === providerId)
@@ -172,6 +174,10 @@ export function ComposerModelPicker({
     wasBusy.current = busy
   }, [open, busy])
   useLayoutEffect(() => {
+    if (open && wasLoading.current && !loading && document.activeElement === document.body) focusPicker(focus)
+    wasLoading.current = loading
+  }, [open, loading])
+  useLayoutEffect(() => {
     if (open && wasCustomOpen.current && !customOpen && document.activeElement === document.body) focusPicker('models')
     wasCustomOpen.current = customOpen
   }, [open, customOpen])
@@ -197,6 +203,16 @@ export function ComposerModelPicker({
       customRevision.current += 1
     }
   }, [providerId])
+  useEffect(() => {
+    if (!open) {
+      autoLoadedProviders.current.clear()
+      return
+    }
+    if (disabled || !canLoadModels || providerId === 'codex' || models.length > 0 || unavailable || loading) return
+    if (autoLoadedProviders.current.has(providerId)) return
+    autoLoadedProviders.current.add(providerId)
+    void requestModels()
+  }, [open, disabled, canLoadModels, providerId, models.length > 0, Boolean(unavailable), loading])
   useEffect(() => {
     modelRevision.current += 1
     setChangingModel(false)
@@ -393,8 +409,8 @@ export function ComposerModelPicker({
               aria-expanded={moreOpen} aria-controls={`${id}-options`} onClick={() => setMoreOpen(value => !value)}><MoreHorizontal size={16} /></button>}
           </div>
           <div className="composer-picker-options composer-picker-models" data-composer-models role="listbox" aria-label="Models">
-            {unavailable && <p className="composer-picker-note" role="status">{unavailable}</p>}
-            {!models.length && canLoadModels && <button type="button" disabled={loading} onClick={() => { void requestModels() }}>Load models</button>}
+            {unavailable && unavailable !== error && <p className="composer-picker-note" role="status">{unavailable}</p>}
+            {!models.length && canLoadModels && <button type="button" disabled={loading || disabled} onClick={() => { void requestModels() }}>{loading ? 'Loading models…' : 'Load models'}</button>}
             {modelChoices.map(option => <button className={uiStyles.row} type="button" role="option" aria-selected={option.id === selectedModel?.id}
               tabIndex={option.id === selectedModel?.id ? 0 : -1} disabled={busy} key={option.id} title={option.displayName} onClick={() => { void chooseModel(option) }}>
               <span>{option.displayName}</span>{option.id === selectedModel?.id && <Check size={14} />}
@@ -428,7 +444,7 @@ export function ComposerModelPicker({
               </select>
             </label>)}
             <div className="composer-picker-maintenance">
-              {canLoadModels && <button type="button" disabled={loading || busy} onClick={() => { void requestModels() }}><RefreshCw size={13} />Refresh models</button>}
+              {canLoadModels && <button type="button" disabled={loading || busy || disabled} onClick={() => { void requestModels() }}><RefreshCw size={13} />Refresh models</button>}
               {providerId === 'codex' && <button type="button" disabled={!models.length || busy} onClick={() => { void resetDefaults() }}><RotateCcw size={13} />Reset to default</button>}
             </div>
           </div>}

@@ -95,10 +95,28 @@ function codexDirectives() {
 
 const markdownPlugins = [remarkGfm, remarkDirective, codexDirectives]
 
-function markdownUrlTransform(url: string): string {
-  return url.startsWith('codex-file-citation:') || url.startsWith('codex-git-action:')
-    ? url
-    : defaultUrlTransform(url)
+function localFileUrl(value: string): URL | undefined {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return undefined
+  }
+  if (
+    url.protocol !== 'file:'
+    || url.username !== ''
+    || url.password !== ''
+    || (url.hostname !== '' && url.hostname !== 'localhost')
+  ) return undefined
+  const path = decodedUriComponent(url.pathname)
+  if (!path || path.includes('\0')) return undefined
+  return url
+}
+
+function markdownUrlTransform(url: string, key?: string): string {
+  if (url.startsWith('codex-file-citation:') || url.startsWith('codex-git-action:')) return url
+  if (key === 'href' && localFileUrl(url)) return url
+  return defaultUrlTransform(url)
 }
 
 const MathRendererContext = createContext<MarkdownMathRenderer | undefined>(undefined)
@@ -407,13 +425,19 @@ function localFileDetails(
   explicitEndLine?: string,
   explicitColumn?: string,
 ): Extract<SmartLinkDetails, { kind: 'file' }> {
-  const fragmentLocation = /^(.*)#L(\d+)(?:C(\d+))?$/.exec(rawPath)
+  const fragmentLocation = /^(.*)#L(\d+)(?:C(\d+))?(?:-L?(\d+)(?:C\d+)?)?$/.exec(rawPath)
   const suffixLocation = fragmentLocation ? undefined : /^(.*):(\d+)(?::(\d+))?$/.exec(rawPath)
   const path = fragmentLocation?.[1] ?? suffixLocation?.[1] ?? rawPath
   const line = positiveInteger(explicitLine ?? fragmentLocation?.[2] ?? suffixLocation?.[2])
-  const endLine = positiveInteger(explicitEndLine)
+  const endLine = positiveInteger(explicitEndLine ?? fragmentLocation?.[4])
   const column = positiveInteger(explicitColumn ?? fragmentLocation?.[3] ?? suffixLocation?.[3])
-  const location = line ? `:${line}${column ? `:${column}` : ''}` : ''
+  const location = line
+    ? column
+      ? `:${line}:${column}`
+      : endLine && endLine > line
+        ? `:${line}-${endLine}`
+        : `:${line}`
+    : ''
   return {
     kind: 'file',
     label: `${basename(path)}${location}`,
@@ -491,10 +515,12 @@ export function smartLinkDetails(href: string, text?: string): SmartLinkDetails 
   }
 
   if (url.protocol === 'file:') {
+    if (!localFileUrl(href)) return undefined
     const path = decodedUriComponent(url.pathname)
     if (!path) return undefined
     const normalized = /^\/[A-Za-z]:\//.test(path) ? path.slice(1) : path
-    return localFileDetails(`${normalized}${url.hash}`)
+    const locationHash = /^#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/.test(url.hash) ? url.hash : ''
+    return localFileDetails(`${normalized}${locationHash}`)
   }
 
   if (url.protocol === 'codex-git-action:') return gitActionDetails(url)
@@ -740,7 +766,7 @@ export function MarkdownContent({
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         skipHtml
-        urlTransform={(url, key) => markdownUrlTransform(urlTransform ? urlTransform(url, key) : url)}
+        urlTransform={(url, key) => markdownUrlTransform(urlTransform ? urlTransform(url, key) : url, key)}
         components={components}
       >
         {markdownSource}
