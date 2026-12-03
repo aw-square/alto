@@ -68,7 +68,7 @@ export function AgentSwitcherDialog({ session, ui }: { session: ClientSessionSer
         onModelChange={model => session.setModel(model)} onEffortChange={effort => session.setEffort(effort)}
         onProviderChange={(id, selection) => session.setProvider?.(id, selection)}
         onAgentConfigChange={(id, value) => session.setAgentConfig?.(id, value)}
-        {...((!state.providerId || state.providerId === 'codex') && session.loadModels
+        {...((!state.providerId || state.providerId === 'codex' || state.canLoadModels) && session.loadModels
           ? { onModelsRequest: async () => { await session.loadModels?.() } } : {})}
       />
     </div>

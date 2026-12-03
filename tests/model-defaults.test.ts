@@ -272,6 +272,22 @@ describe('explicit agent model discovery', () => {
     expect(f.providers.every((provider) => provider.createSession.mock.calls.length === 0)).toBe(true)
   })
 
+  it('deduplicates concurrent discovery requests for the same local ACP provider', async () => {
+    const f = await fixture()
+    const provider = f.providers[0]!
+    let opened!: (session: AgentSession) => void
+    provider.createSession.mockReturnValueOnce(new Promise((resolve) => { opened = resolve }))
+    const first = f.ctx.clientExtensions.call(MODEL_DEFAULTS_DISCOVER, { providerId: 'gemini', cwd: '/tmp/project' })
+    const second = f.ctx.clientExtensions.call(MODEL_DEFAULTS_DISCOVER, { providerId: 'gemini', cwd: '/tmp/project' })
+    await vi.waitFor(() => expect(provider.createSession).toHaveBeenCalledOnce())
+    opened({ id: 'temporary', providerId: 'gemini', cwd: '/tmp/project', createdAt: '', configOptions: provider.discovered })
+    const [a, b] = await Promise.all([first, second])
+    expect(a).toMatchObject({ configOptions: provider.discovered })
+    expect(b).toEqual(a)
+    expect(provider.createSession).toHaveBeenCalledOnce()
+    expect(provider.closeSession).toHaveBeenCalledExactlyOnceWith('temporary')
+  })
+
   it('closes a session that finishes opening after the defaults plugin is disposed', async () => {
     const f = await fixture()
     const provider = f.providers[0]!

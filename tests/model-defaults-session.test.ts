@@ -3,7 +3,7 @@ import { AgentSessionService } from '../program/plugins/agent-session.client.js'
 import { RoutedSessionService, SessionService } from '../program/plugins/session.client.js'
 import { initialAgentConfig } from '../program/plugins/agent-model-options.js'
 import type { AgentChat } from '../program/plugins/agent-chats-api.js'
-import { MODEL_DEFAULTS_SET, applyModelDefaultsUpdate, modelDefaults, type ModelDefaultsPreferences, type ModelDefaultsUpdate } from '../program/plugins/model-defaults-api.js'
+import { MODEL_DEFAULTS_DISCOVER, MODEL_DEFAULTS_SET, applyModelDefaultsUpdate, modelDefaults, type ModelDefaultsPreferences, type ModelDefaultsUpdate } from '../program/plugins/model-defaults-api.js'
 import type { ClientHostService, ClientHostSnapshot } from '../src/client/plugin-api.js'
 import type { AgentConfigOption } from '../src/server/services/agent-registry.js'
 import type { HarnessEvent, HarnessSnapshot, JsonValue } from '../src/shared/protocol.js'
@@ -460,5 +460,58 @@ it('keeps default-agent-only Settings changes independent of remembered model in
     expect(modelDefaults(f.snapshot.extensions['model-defaults'])).toEqual({ providerId: 'gemini', choices: {
       claude: { model: 'opus', effort: 'max' }, gemini: {},
     } })
+  } finally { f.close() }
+})
+
+it('discovers models for local ACP drafts through loadModels while excluding remote providers and active chats', async () => {
+  const f = fixture()
+  const discovered: AgentConfigOption[] = [
+    { id: 'model', name: 'Model', category: 'model', currentValue: 'gemini-4-neon',
+      options: [{ value: 'gemini-4-neon', name: 'Gemini 4 Neon' }, { value: 'gemini-4-carbon', name: 'Gemini 4 Carbon' }] },
+    { id: 'thought_level', name: 'Thinking Level', category: 'thought_level', currentValue: 'high',
+      options: [{ value: 'low', name: 'Low' }, { value: 'high', name: 'High' }] },
+  ]
+  const catalog = f.snapshot.extensions['agent-chats'] as unknown as {
+    providers: Array<{ id: string; label: string; protocol?: string; remoteLocation?: string; location?: { id: string; label: string }; capabilities: Record<string, unknown>; configOptions?: AgentConfigOption[] }>
+    threads: unknown[]
+  }
+  catalog.providers = [
+    ...catalog.providers,
+    { id: 'gemini-vertex', label: 'Gemini (Vertex)', protocol: 'acp', capabilities: {}, configOptions: [] },
+    { id: 'blox-gemini', label: 'Gemini', protocol: 'remote', remoteLocation: 'Blox', location: { id: 'blox', label: 'Blox' }, capabilities: { durableSession: true }, configOptions: [] },
+  ]
+  const original = f.call.getMockImplementation()!
+  f.call.mockImplementation(async (method, payload) => {
+    if (method === MODEL_DEFAULTS_DISCOVER) return { configOptions: structuredClone(discovered) }
+    return original(method, payload)
+  })
+  try {
+    f.update({ providerId: 'codex', choices: {} })
+    f.session.setProvider('blox-gemini')
+    expect(f.session.snapshot().canLoadModels).toBe(false)
+    await f.session.loadModels()
+    expect(f.call).not.toHaveBeenCalledWith(MODEL_DEFAULTS_DISCOVER, expect.anything())
+
+    f.session.setProvider('gemini-vertex')
+    expect(f.session.snapshot().canLoadModels).toBe(true)
+    expect(f.session.snapshot().models).toEqual([])
+    await f.session.loadModels()
+    expect(f.call).toHaveBeenCalledWith(MODEL_DEFAULTS_DISCOVER, { providerId: 'gemini-vertex', cwd: '/repo' })
+    expect(f.session.snapshot().models?.map((option) => option.id)).toEqual(['gemini-4-neon', 'gemini-4-carbon'])
+    expect(f.session.snapshot().session).toMatchObject({ model: 'gemini-4-neon', effort: 'high' })
+
+    // Authoritative provider catalog updates replace the temporary discovery cache.
+    const refreshed: AgentConfigOption[] = [
+      { id: 'model', name: 'Model', category: 'model', currentValue: 'gemini-4-carbon',
+        options: [{ value: 'gemini-4-carbon', name: 'Gemini 4 Carbon' }] },
+    ]
+    catalog.providers = catalog.providers.map((provider) => provider.id === 'gemini-vertex' ? { ...provider, configOptions: refreshed } : provider)
+    f.chat.summary.providerId = 'gemini-vertex'
+    f.chat.configOptions = structuredClone(refreshed)
+    f.update({ providerId: 'codex', choices: {} })
+    expect(f.session.snapshot().models?.map((option) => option.id)).toEqual(['gemini-4-carbon'])
+
+    await f.session.send(draft)
+    expect(f.session.snapshot().canLoadModels).toBe(false)
   } finally { f.close() }
 })

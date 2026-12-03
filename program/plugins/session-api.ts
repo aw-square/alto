@@ -45,6 +45,7 @@ export interface ClientSessionSnapshot {
   agentCommands?: Array<{ name: string; description: string }>
   canSteer?: boolean
   acceptsImages?: boolean
+  canLoadModels?: boolean
   connected: boolean
   connectionError?: string | undefined
   harness?: HarnessSnapshot | undefined

@@ -79,7 +79,7 @@ async function check() {
       const preferences={subscribe:()=>()=>{},snapshot:()=>preference};
       const ui={canSubmitDuringTurn:()=>true,registerComponent:()=>{},registerSurface:()=>{},registerSettingsPage:()=>{}};
       let composer;
-      composerClient({clientSession:session,clientUi:ui,provide:(name,value)=>{if(name==='clientComposer')composer=value}},{});
+      composerClient({clientSession:session,clientUi:ui,effect:fn=>fn(),provide:(name,value)=>{if(name==='clientComposer')composer=value}},{});
       const draftStore={read:()=>draft,write:next=>{draft=next}};
       const surface={id:'picker',kind:'composer',capabilities:[]};
       const render=()=>flushSync(()=>root.render(<>
@@ -492,6 +492,41 @@ async function check() {
     assert.equal(await run('!!document.querySelector(".composer-model-picker [role=alert]")'), false)
     await key('Escape')
     await retained()
+
+    // Local ACP providers with empty catalogs auto-discover models when selected
+    // in the open picker, remain retryable on failure without looping, and expose Refresh models.
+    await run(`(()=>{
+      const localAcp=[{id:'vertex-neon',displayName:'Gemini 4 Neon',isDefault:true,defaultReasoningEffort:'high',supportedReasoningEfforts:[{reasoningEffort:'low',description:'Low'},{reasoningEffort:'high',description:'High'}]}];
+      window.selectEmptyLocalAcp=()=>patch({providerId:'gemini',canLoadModels:true,models:[],agentConfig:[],session:{workspace:'/repo',permissionMode:'full',model:undefined,effort:undefined}});
+      window.finishLocalAcpLoad=error=>{
+        const pending=pendingLoads.shift();if(!pending)throw new Error('No pending ACP catalog request');
+        if(error){pending.reject(new Error(error));return}
+        patch({models:localAcp,session:{workspace:'/repo',permissionMode:'full',model:'vertex-neon',effort:'high'}});
+        pending.resolve();
+      };
+    })()`)
+    const beforeAcpRequests = await run('modelRequests')
+    await run('selectEmptyLocalAcp()')
+    await frames()
+    assert.equal(await run('modelRequests'), beforeAcpRequests, 'Closed picker does not start local ACP discovery')
+    await open()
+    await until(`modelRequests===${beforeAcpRequests + 1}`)
+    await run("finishLocalAcpLoad('Vertex ADC expired')")
+    await until('[...document.querySelectorAll(".composer-model-picker [role=alert]")].some(node=>node.textContent.includes("Vertex ADC expired"))')
+    await frames()
+    assert.equal(await run('modelRequests'), beforeAcpRequests + 1, 'A failed ACP auto-discovery does not loop')
+    await click(button('Load models'))
+    await until(`modelRequests===${beforeAcpRequests + 2}`)
+    await run('finishLocalAcpLoad()')
+    await until('document.querySelector("[data-composer-models] [aria-selected=true]")?.textContent.includes("Gemini 4 Neon")')
+    await showOptions()
+    assert.equal(await run('!!'+button('Refresh models')), true, 'Local ACP providers expose Refresh models in More options')
+    await click(button('Refresh models'))
+    await until(`modelRequests===${beforeAcpRequests + 3}`)
+    await run('finishLocalAcpLoad()')
+    await until('!'+button('Refresh models')+'.disabled')
+    await run('patch({canLoadModels:false})')
+    await key('Escape')
 
     await run('chooseProvider("codex")')
     for (const theme of ['light', 'dark']) {
