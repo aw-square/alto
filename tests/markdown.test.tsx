@@ -367,6 +367,38 @@ describe('message markdown', () => {
     expect(html).toContain('<span>report.md</span>')
   })
 
+  it('preserves safe local file:// links through markdown rendering and parses line ranges', () => {
+    const html = renderToStaticMarkup(
+      <MessageMarkdown source={[
+        '[notes.md](file:///Users/test/project/notes.md)',
+        '[notes.md](file:///Users/test/project/notes.md#L10-L20)',
+        '[doc.md](file:///Users/test/project/doc.md#overview)',
+        '[remote](file://evil.example/share/secret.txt)',
+        '![blocked](file:///Users/test/project/secret.png)',
+      ].join(' ')} />,
+    )
+
+    expect(html).toContain('class="file-citation"')
+    expect(html).toContain('href="file:///Users/test/project/notes.md"')
+    expect(html).toContain('title="/Users/test/project/notes.md"')
+    expect(html).toContain('<span>notes.md</span>')
+    expect(html).toContain('<span>notes.md:10-20</span>')
+    expect(html).toContain('href="file:///Users/test/project/doc.md"')
+    expect(html).toContain('title="/Users/test/project/doc.md"')
+    expect(html).not.toContain('evil.example')
+    expect(html).not.toContain('secret.png')
+
+    expect(smartLinkDetails('file:///Users/test/project/notes.md#L10-L20')).toMatchObject({
+      kind: 'file',
+      path: '/Users/test/project/notes.md',
+      line: 10,
+      endLine: 20,
+      label: 'notes.md:10-20',
+    })
+    expect(smartLinkDetails('file://evil.example/share/secret.txt')).toBeUndefined()
+    expect(smartLinkDetails('file://user:pass@localhost/tmp/secret.txt')).toBeUndefined()
+  })
+
   it('keeps source locations in the label but opens the underlying file', () => {
     const html = renderToStaticMarkup(
       <MessageMarkdown source="[session.client.ts:256](/Users/test/project/session.client.ts:256)" />,
