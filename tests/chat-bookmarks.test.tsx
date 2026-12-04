@@ -149,18 +149,14 @@ describe('ChatBookmarksClientService & tab actions', () => {
     service.dispose()
   })
 
-  it('registers Bookmark, Bookmark & close, and Remove bookmark tab actions', async () => {
+  it('registers Bookmark and Remove bookmark tab actions', async () => {
     const { host, calls } = mockHost()
     const actions: WorkspaceTabAction[] = []
-    const closedTabs: string[] = []
-    let tabCount = 2
 
     const ctx = {
       clientHost: host,
       clientUi: { registerStyle: vi.fn() },
       clientWorkspaceLayout: {
-        tabs: () => Array.from({ length: tabCount }, (_, index) => ({ id: `tab-${index}`, title: `Tab ${index}`, active: index === 0, threadIds: [] })),
-        closeTab: (id: string) => closedTabs.push(id),
         registerTabAddon: vi.fn(),
         registerTabAction: (_owner: unknown, action: WorkspaceTabAction) => actions.push(action),
       },
@@ -182,19 +178,20 @@ describe('ChatBookmarksClientService & tab actions', () => {
       },
     }
 
+    expect(actions.map((action) => action.id)).toEqual([
+      'chat-bookmarks.bookmark',
+      'chat-bookmarks.unbookmark',
+    ])
     const bookmarkAction = actions.find((action) => action.id === 'chat-bookmarks.bookmark')!
-    const bookmarkAndClose = actions.find((action) => action.id === 'chat-bookmarks.bookmark-and-close')!
     const unbookmark = actions.find((action) => action.id === 'chat-bookmarks.unbookmark')!
 
     expect(bookmarkAction.available(view)).toBe(true)
-    expect(bookmarkAndClose.available(view)).toBe(true)
     expect(unbookmark.available(view)).toBe(false)
 
-    // Bookmark & close saves and closes the tab
-    bookmarkAndClose.run(view)
+    // Bookmark saves the chat with the tab's custom title
+    bookmarkAction.run(view)
     await vi.waitFor(() => expect(calls).toHaveLength(1))
     expect(calls[0]?.method).toBe(CHAT_BOOKMARKS_SET)
-    expect(closedTabs).toEqual(['tab-0'])
     expect(bookmarkAction.available(view)).toBe(false)
     expect(unbookmark.available(view)).toBe(true)
 
@@ -202,10 +199,6 @@ describe('ChatBookmarksClientService & tab actions', () => {
     unbookmark.run(view)
     await vi.waitFor(() => expect(calls).toHaveLength(2))
     expect(bookmarkAction.available(view)).toBe(true)
-
-    // Single remaining tab hides Bookmark & close
-    tabCount = 1
-    expect(bookmarkAndClose.available(view)).toBe(false)
 
     dispose()
   })

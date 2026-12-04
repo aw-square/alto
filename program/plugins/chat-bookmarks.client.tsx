@@ -184,27 +184,6 @@ const chatBookmarksClient: BrowserPlugin = (ctx) => {
   })
 
   layout.registerTabAction(ctx, {
-    id: 'chat-bookmarks.bookmark-and-close',
-    label: 'Bookmark & close',
-    order: 8,
-    available: (view) => {
-      const threads = workspaceViewThreads(view)
-      return layout.tabs().length > 1
-        && threads.length > 0
-        && threads.some((thread) => !service.isBookmarked(thread.id))
-    },
-    run: (view) => {
-      const tabTitle = normalizeBookmarkTabTitle(view.name)
-      for (const thread of workspaceViewThreads(view)) {
-        if (!service.isBookmarked(thread.id)) {
-          void service.setBookmarked(thread, true, tabTitle).catch(() => undefined)
-        }
-      }
-      layout.closeTab(view.id)
-    },
-  })
-
-  layout.registerTabAction(ctx, {
     id: 'chat-bookmarks.unbookmark',
     label: 'Remove bookmark',
     order: 7,
