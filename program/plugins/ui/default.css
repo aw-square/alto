@@ -1019,6 +1019,7 @@ button { color: inherit; }
 
 .activity-user {
   position: relative;
+  isolation: isolate;
   margin-left: 14%;
   margin-bottom: 30px;
   padding-bottom: 14px;
@@ -1026,6 +1027,23 @@ button { color: inherit; }
   border-radius: var(--radius-dialog);
   background: var(--panel-soft);
   box-shadow: none;
+}
+
+/* Keep hover continuous across the rounded bottom edge down to the action bar. */
+.activity-user::after {
+  content: "";
+  position: absolute;
+  top: max(50%, calc(100% - max(var(--workspace-radius, var(--radius-dialog)), var(--space-1))));
+  right: 0;
+  bottom: calc(-1 * var(--space-5));
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.activity-user:hover::after,
+.activity-user:focus-within::after {
+  pointer-events: auto;
 }
 
 .activity-agent {
@@ -1066,8 +1084,6 @@ button { color: inherit; }
 }
 
 .activity-agent > .activity-message-actions .activity-message-copy { height: 100%; }
-.activity-agent:hover > .activity-message-actions,
-.activity-agent:focus-within > .activity-message-actions { pointer-events: auto; }
 
 .activity-message-timestamp {
   color: var(--dim);
@@ -1097,6 +1113,7 @@ button { color: inherit; }
 .activity-user:hover > .activity-message-actions,
 .activity-user:focus-within > .activity-message-actions {
   opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
 }
 
